@@ -91,6 +91,7 @@ flatpak_browsers=(
     "one.ablaze.floorp"
     "app.zen_browser.zen"
     "io.gitlab.librewolf-community"
+    "org.garudalinux.firedragon"
 )
 flatpak "$1" install -y flathub "${flatpak_browsers[@]}"
 sudo flatpak --installation=some_custom_installation install -y flathub org.chromium.Chromium
