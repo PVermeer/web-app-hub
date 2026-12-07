@@ -292,7 +292,9 @@ impl EntryRowAppExt for EntryRow {
         let validation = if !allow_empty && current_text.is_empty() {
             EntryRowValidation::Empty(self.clone())
         } else if matches!(self.input_purpose(), InputPurpose::Url)
-            && DesktopFile::validate_url(current_text).is_err()
+            && DesktopFile::validate_url(current_text)
+                .inspect_err(|error| debug!(?error, "Url validation error"))
+                .is_err()
         {
             EntryRowValidation::InvalidUrl(self.clone())
         } else if do_dirty_check && self.is_dirty() {

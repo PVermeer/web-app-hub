@@ -694,11 +694,8 @@ impl DesktopFile {
         Url::parse(url)
             .map_err(|error| anyhow!(error.to_string()))
             .and_then(|url| {
-                if url.domain().is_none() {
-                    return Err(anyhow!("Failed to get domain part"));
-                }
-                if url.host_str().is_none() {
-                    return Err(anyhow!("Failed to get host string"));
+                if url.domain().is_none() && url.host_str().is_none() {
+                    return Err(anyhow!("Failed to get domain or host"));
                 }
                 Ok(url)
             })
