@@ -346,7 +346,7 @@ impl EntryRowAppExt for EntryRow {
 
     fn is_dirty(&self) -> bool {
         if let Some(saved_text) = self.saved_text() {
-            self.text().trim() != saved_text
+            self.text().trim() != saved_text.trim()
         } else {
             error!("is_dirty Called on EntryRow before set_entry_row_ext is set");
             false
