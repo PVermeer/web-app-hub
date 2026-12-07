@@ -249,7 +249,7 @@ impl Browser {
                So `--filesystem=~/.var/app:create` is needed to break in the sandbox to create the path if it doesn't exists.
                All a bit poorly implemented.
 
-               Chromium based just created the provided profile path
+               Chromium based does create the provided profile path.
             */
             Base::Chromium | Base::Firefox => match self.installation {
                 Installation::Flatpak(_) => flatpak_browser_profile_path()?,
