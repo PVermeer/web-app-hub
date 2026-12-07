@@ -16,7 +16,7 @@ expect_used = "deny"
 
 [workspace.package]
 name = "web-app-hub"
-version = "1.5.0"
+version = "1.5.1"
 edition = "2024"
 description = "Create web apps with ease"
 license = "GPL-3.0-only"

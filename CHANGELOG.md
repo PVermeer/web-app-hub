@@ -1,3 +1,17 @@
+## [1.5.1] - 2026-12-07
+
+### 🐛 Bug Fixes
+
+- *(desktop-file)* Ip is now a valid url again
+- *(entry-row-ext)* Applying a field now always removes the apply button
+
+### ⚙️ Miscellaneous Tasks
+
+- Typo
+
+### 💼 Other
+
+- *(deps)* Bump cookie (#81)
 ## [1.5.0] - 2026-11-28
 
 ### 🚀 Features
@@ -7,6 +21,7 @@
 ### ⚙️ Miscellaneous Tasks
 
 - *(dev)* Update dev container
+- *(release)* V1.5.0
 ## [1.4.0] - 2026-11-16
 
 ### 🚀 Features
@@ -59,12 +74,3 @@
 - Revert "chore(release): v1.2.0"
 
 This reverts commit f80487b1e31314c17473fac0d43c0294f014236f.
-## [1.1.2] - 2026-07-27
-
-### 🐛 Bug Fixes
-
-- *(icon-picker)* Icons are now first ordered by transparency
-
-### ⚙️ Miscellaneous Tasks
-
-- *(release)* V1.1.2
