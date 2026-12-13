@@ -31,6 +31,19 @@ enabled=1
 '
 echo "$opera_repo" | sudo tee /etc/yum.repos.d/opera.repo
 
+# Disabled repo gpg check, it's causing issues on VM
+ladybird_repo='
+[ladybird]
+name=Ladybird
+baseurl=https://rpm.ladybird.org/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+gpgkey=https://rpm.ladybird.org/RPM-GPG-KEY-ladybird
+metadata_expire=6h
+'
+echo "$ladybird_repo" | sudo tee /etc/yum.repos.d/ladybird.repo
+
 sudo dnf install -y dnf-plugins-core fedora-workstation-repositories
 sudo dnf config-manager setopt google-chrome.enabled=1
 
@@ -45,10 +58,10 @@ copr_repos=(
 )
 
 for repo in "${system_repos[@]}"; do
-    sudo dnf config-manager addrepo -y --from-repofile="$repo" || true
+    sudo dnf config-manager addrepo -y --overwrite --from-repofile="$repo" || true
 done
 for repo in "${copr_repos[@]}"; do
-    sudo dnf copr enable -y "$repo" || true
+    sudo dnf copr enable -y --overwrite "$repo" || true
 done
 
 system_browsers=(
@@ -62,6 +75,7 @@ system_browsers=(
     "librewolf"
     "firefox-esr"
     "zen-browser"
+    "ladybird"
 )
 sudo dnf install -y "${system_browsers[@]}"
 mkdir -p ~/.local/bin
@@ -93,7 +107,17 @@ flatpak_browsers=(
     "io.gitlab.librewolf-community"
     "org.garudalinux.firedragon"
 )
+
+flatpak_browsers_external=(
+    https://flatpak.ladybird.org/ladybird.flatpakref
+)
+
 flatpak "$1" install -y flathub "${flatpak_browsers[@]}"
+
+for external_browser in "${flatpak_browsers_external[@]}"; do
+    sudo flatpak "$1" install -y "$external_browser" || :
+done
+
 sudo flatpak --installation=some_custom_installation install -y flathub org.chromium.Chromium
 
 echo "==== Done"

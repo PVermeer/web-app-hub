@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Terminal=false
+Name=%{name}
+Exec=%{command} %{is_isolated ? --profile-path} %{url}
+X-MultipleArgs=false
+Icon=%{icon}
+StartupWMClass=%{app_id}
