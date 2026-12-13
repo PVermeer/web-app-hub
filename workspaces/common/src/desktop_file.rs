@@ -786,8 +786,26 @@ impl DesktopFile {
         })
     }
 
-    fn get_save_path(&self) -> Result<PathBuf> {
-        let applications_dir = &self.app_dirs.user_applications;
+    fn get_domain_path(&self, domain: &str, url_path: &str) -> Result<String> {
+        let browser = self.get_browser().context("Failed to get browser")?;
+
+        let domain_path = match browser.base {
+            Base::Chromium => {
+                let domain = format!("{domain}/");
+                let domain_path = format!("{domain}{url_path}");
+                domain_path.replace('/', "_")
+            }
+            // Not needed for other browser atm
+            Base::Firefox | Base::None => {
+                format!("{domain}{url_path}")
+            }
+        };
+
+        Ok(domain_path)
+    }
+
+    /// Without extension
+    fn get_file_name(&self) -> Result<String> {
         let file_name = format!(
             "{}-{}-{}",
             self.get_browser()
@@ -796,6 +814,13 @@ impl DesktopFile {
             config::APP_NAME_SHORT.get_value(),
             self.get_id().context("Failed to get my id")?
         );
+
+        Ok(file_name)
+    }
+
+    fn get_save_path(&self) -> Result<PathBuf> {
+        let applications_dir = &self.app_dirs.user_applications;
+        let file_name = self.get_file_name()?;
         let mut desktop_file_path = applications_dir.join(file_name);
         desktop_file_path.add_extension("desktop");
 
@@ -844,44 +869,25 @@ impl DesktopFile {
     fn to_new_from_browser(&self) -> Result<DesktopFile, DesktopFileError> {
         let entries = &self.get_validated_entries()?;
         let save_path = self.get_save_path()?;
-        // Use the desktop file id (it's file name without extension) as app id.
-        // Window managers might require this for (sandboxed) apps.
-        // Some window managers might also replaces the app id with the flatpak id.
-        let app_id = save_path
-            .file_stem()
-            .context("Failed to get desktop file id")?
-            .to_string_lossy()
-            .to_string();
-        let browser = self.get_browser();
+        let app_name_short = config::APP_NAME_SHORT.get_value();
+        let app_id = format!("{}-{}", app_name_short, entries.app_id);
+        let browser = &entries.browser;
+        let domain_path = self.get_domain_path(&entries.domain, &entries.url_path)?;
+
         // Edge case for firefox-esr that does not support 'param=profile-path'.
         // Normal firefox does supports this. Remove this when it's safe.
         let argument_separator = browser
+            .executable
             .as_ref()
-            .and_then(|browser| browser.executable.as_ref())
             .filter(|&executable| executable == "firefox-esr")
             .map(|_| ' ');
 
-        let domain_path = match browser {
-            None => &entries.domain,
-            Some(browser) => &match browser.base {
-                Base::Chromium => {
-                    let domain = format!("{}/", entries.domain);
-                    let domain_path = format!("{domain}{}", entries.url_path);
-                    domain_path.replace('/', "_")
-                }
-                // Not needed for other browser atm
-                Base::Firefox | Base::None => {
-                    format!("{}{}", entries.domain, entries.url_path)
-                }
-            },
-        };
-
-        let mut d_str = entries.browser.desktop_file.clone().to_string();
+        let mut d_str = browser.desktop_file.clone().to_string();
         d_str = d_str.replace("%{command}", &entries.browser.get_run_command()?);
         d_str = d_str.replace("%{name}", &entries.name);
         d_str = d_str.replace("%{url}", &entries.url);
         d_str = d_str.replace("%{domain}", &entries.domain);
-        d_str = d_str.replace("%{domain_path}", domain_path);
+        d_str = d_str.replace("%{domain_path}", &domain_path);
         d_str = d_str.replace("%{icon}", &entries.icon_path.to_string_lossy());
         d_str = d_str.replace("%{app_id}", &app_id);
 
@@ -1045,10 +1051,10 @@ mod tests {
             r#"
 [Desktop Entry]
 Categories=Network
-Exec=flatpak run org.chromium.Chromium --no-first-run --app="https://some.nice.url" --class=chrome-some.nice.url__-Default --name=chrome-some.nice.url__-Default --user-data-dir=/tmp/WebAppHub/test_profile --start-maximized
+Exec=env CHROME_WEB_APP_DESKTOP_ID_PREFIX="org.chromium.Chromium." flatpak run org.chromium.Chromium --no-first-run --app="https://some.nice.url" --class=chrome-some.nice.url__-Default --name=chrome-some.nice.url__-Default --user-data-dir=/tmp/WebAppHub/test_profile --start-maximized
 Icon=../../dev-assets/icons/YouTube.png
 Name=Test app
-StartupWMClass=chrome-some.nice.url__-Default
+StartupWMClass=org.chromium.Chromium.chromium-some.nice.url__-Default
 Terminal=false
 Type=Application
 Version=1.0
