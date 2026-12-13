@@ -844,9 +844,9 @@ impl DesktopFile {
     fn to_new_from_browser(&self) -> Result<DesktopFile, DesktopFileError> {
         let entries = &self.get_validated_entries()?;
         let save_path = self.get_save_path()?;
-        // Use the desktop file id (its file name without extension) as app id.
-        // It starts with the browser's flatpak id, which KWin requires of
-        // sandboxed apps or it replaces the app id with the flatpak id.
+        // Use the desktop file id (it's file name without extension) as app id.
+        // Window managers might require this for (sandboxed) apps.
+        // Some window managers might also replaces the app id with the flatpak id.
         let app_id = save_path
             .file_stem()
             .context("Failed to get desktop file id")?
@@ -870,7 +870,7 @@ impl DesktopFile {
                     domain_path.replace('/', "_")
                 }
                 // Not needed for other browser atm
-                _ => {
+                Base::Firefox | Base::None => {
                     format!("{}{}", entries.domain, entries.url_path)
                 }
             },

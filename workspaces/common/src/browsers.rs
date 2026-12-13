@@ -32,26 +32,20 @@ pub enum Installation {
     None,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Base {
     Chromium,
     Firefox,
+    #[default]
     None,
 }
 impl Base {
-    fn from_string(string: &str) -> Self {
-        match string {
-            "chromium" => Self::Chromium,
-            "firefox" => Self::Firefox,
-            _ => Self::None,
-        }
-    }
-
     pub fn get_profile_setup_keybind(&self) -> Option<String> {
         match self {
-            Self::None => None,
             Self::Chromium => Some("Ctrl+T".to_string()),
             Self::Firefox => Some("Alt".to_string()),
+            Self::None => None,
         }
     }
 }
@@ -73,7 +67,8 @@ pub struct BrowserYaml {
     #[serde(default)]
     can_start_maximized: bool,
     desktop_file_name_prefix: String,
-    base: String,
+    #[serde(default)]
+    base: Base,
     profile_setup_keybind: Option<String>,
     #[serde(default)]
     issues: HashMap<String, Vec<String>>,
@@ -130,7 +125,7 @@ impl Browser {
         let desktop_file = browser_config.desktop_file.clone();
         let desktop_file_name_prefix = browser_config.config_yaml.desktop_file_name_prefix.clone();
         let config_name = browser_config.config_name.clone();
-        let base = Base::from_string(&browser_config.config_yaml.base);
+        let base = browser_config.config_yaml.base.clone();
         let issues = browser_config.config_yaml.issues.clone();
         let id = Self::create_id(&installation, &name);
         let profile_setup_keybind = Self::get_profile_setup_keybind(browser_config, &base);
@@ -251,15 +246,11 @@ impl Browser {
 
                Chromium based does create the provided profile path.
             */
-            Base::Chromium | Base::Firefox => match self.installation {
+            Base::Chromium | Base::Firefox | Base::None => match self.installation {
                 Installation::Flatpak(_) => flatpak_browser_profile_path()?,
                 Installation::System(_) => system_browser_profile_path()?,
                 Installation::None => bail!("Browser is not installed"),
             },
-
-            Base::None => {
-                bail!("No base browser on 'Browser'")
-            }
         };
 
         Ok(profile)
