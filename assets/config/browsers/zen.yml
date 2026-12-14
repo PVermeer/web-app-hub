@@ -7,3 +7,8 @@ can_isolate: true
 desktop_file_name_prefix: app.zen_browser.zen.zen
 base: firefox
 profile_setup_keybind: Ctrl+S
+issues:
+  en:
+    - "Cannot disable `Little Zen` feature. Go to: Settings -> Links -> Disable it manually."
+  nl:
+    - "Kan de functie Little Zen niet uitschakelen. Ga naar: Instellingen -> Links -> Schakel deze handmatig uit."
