@@ -1,3 +1,15 @@
+## [1.5.2] - 2026-12-15
+
+### 🐛 Bug Fixes
+
+- *(firefox)* Disable bookmarks toolbar for firefox base
+- *(zen)* Added issue with `Little Zen` feature to browser issues
+- *(kde)* Most web apps match on taskbar again, some system browsers need kde fix 7396 for 6.9 (#87)
+
+### ⚙️ Miscellaneous Tasks
+
+- *(dev)* Update dev-container
+- *(browsers)* Allow browsers without a base
 ## [1.5.1] - 2026-12-07
 
 ### 🐛 Bug Fixes
@@ -8,6 +20,7 @@
 ### ⚙️ Miscellaneous Tasks
 
 - Typo
+- *(release)* V1.5.1
 
 ### 💼 Other
 
@@ -53,24 +66,3 @@
 
 - *(deps)* Bump xxhash-rust (#69)
 - *(deps)* Bump rustls (#73)
-## [1.2.0] - 2026-07-30
-
-### 🚀 Features
-
-- *(browser)* Added brave-origin browser
-
-### 🐛 Bug Fixes
-
-- *(browser)* Added aur brave-origin-bin to brave-origin
-
-### ⚙️ Miscellaneous Tasks
-
-- *(release)* V1.2.0
-- *(release)* V1.2.0
-
-### 💼 Other
-
-- *(deps)* Bump quinn-proto in the cargo group across 1 directory (#64)
-- Revert "chore(release): v1.2.0"
-
-This reverts commit f80487b1e31314c17473fac0d43c0294f014236f.
