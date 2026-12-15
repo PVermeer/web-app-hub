@@ -6,4 +6,4 @@ Name=%{name}
 Exec=%{command} --class=%{app_id} --name=%{app_id} --profile=/home/vscode/.var/app/org.mozilla.firefox/data/web-app-hub/profiles/shared-profile --no-remote %{url}
 X-MultipleArgs=false
 Icon=%{icon}
-StartupWMClass=%{app_id}
+StartupWMClass=org.mozilla.firefox.firefox-%{app_id}

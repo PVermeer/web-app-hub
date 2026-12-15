@@ -62,6 +62,25 @@ pub mod files {
         debug!(symlink_path = a, target = b, "Already a symlink");
         Ok(())
     }
+
+    pub fn sanitize_filename(filename: &str, replacement: char) -> Result<String, String> {
+        let result: String = filename
+            .chars()
+            .map(|c| {
+                if c == '\0' || c.is_control() || c == '/' || c == '\\' {
+                    replacement
+                } else {
+                    c
+                }
+            })
+            .collect();
+
+        if result.is_empty() || result == "." || result == ".." {
+            Err("Invalid filename".into())
+        } else {
+            Ok(result)
+        }
+    }
 }
 
 pub mod env {

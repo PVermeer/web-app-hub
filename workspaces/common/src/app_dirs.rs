@@ -21,6 +21,7 @@ pub struct AppDirs {
     pub user_flatpak: PathBuf,
     pub system_data: Vec<PathBuf>,
     pub system_icons: Vec<PathBuf>,
+    pub app_temp: PathBuf,
     pub app_data: PathBuf,
     pub app_config: PathBuf,
     pub app_cache: PathBuf,
@@ -40,9 +41,11 @@ impl AppDirs {
         let user_applications = Self::build_applications_path(&user_data)?;
         let user_flatpak = Self::build_flatpak_path(&user_home);
 
+        let system_temp = glib::tmp_dir();
         let system_data = glib::system_data_dirs();
         let system_icons = Self::build_system_icon_paths(&system_data);
 
+        let app_temp = Self::build_app_temp_path(&system_temp)?;
         let app_data = user_data.join(config::APP_NAME_HYPHEN.get_value());
         let app_config = user_config.join(config::APP_NAME_HYPHEN.get_value());
         let app_cache = user_cache.join(config::APP_NAME_HYPHEN.get_value());
@@ -62,6 +65,7 @@ impl AppDirs {
             system_data,
             system_icons,
 
+            app_temp,
             app_data,
             app_config,
             app_cache,
@@ -79,6 +83,21 @@ impl AppDirs {
             .map(|path| path.join(icons_dir_name))
             .filter(|path| path.is_dir())
             .collect()
+    }
+
+    fn build_app_temp_path(temp_path: &Path) -> Result<PathBuf> {
+        let app_temp_path = temp_path.join(config::APP_ID.get_value());
+
+        debug!("Using tmp path: {}", app_temp_path.display());
+
+        if !app_temp_path.is_dir() {
+            fs::create_dir_all(&app_temp_path).context(format!(
+                "Could not create profiles dir: {}",
+                app_temp_path.display()
+            ))?;
+        }
+
+        Ok(app_temp_path)
     }
 
     fn build_applications_path(user_data: &Path) -> Result<PathBuf> {
