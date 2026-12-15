@@ -245,6 +245,11 @@ impl DesktopFile {
             .and_then(map_to_string_option)
     }
 
+    fn get_id_with_app_short_name(&self) -> Option<String> {
+        self.get_id()
+            .map(|id| format!("{}-{id}", config::APP_NAME_SHORT.get_value()))
+    }
+
     fn set_id(&self, id: &str) {
         self.desktop_entry
             .borrow_mut()
@@ -426,6 +431,13 @@ impl DesktopFile {
         self.set_value_on_desktop_file_and_run_callbacks(&Key::Comment, comment);
     }
 
+    pub fn get_startup_wm_class(&self) -> Option<String> {
+        self.desktop_entry
+            .borrow()
+            .desktop_entry(&Key::StartupWMClass.to_string())
+            .and_then(map_to_string_option)
+    }
+
     pub fn copy_profile_config_to_profile_path(
         &self,
         browser: &Rc<Browser>,
@@ -515,17 +527,13 @@ impl DesktopFile {
     }
 
     pub fn validate(&self) -> Result<(), DesktopFileError> {
-        if let Err(error) = self.get_validated_entries() {
-            error!(
-                path = %self.get_save_path().unwrap_or_default().display(),
-                validation_error = error.to_string(),
-                "Invalid DesktopFile"
-            );
-            Err(error)
-        } else {
-            debug!(path = %self.get_save_path().unwrap_or_default().display(), "Desktop file is valid");
-            Ok(())
-        }
+        self.get_validated_entries()
+            .inspect_err(|error| {
+                error!(validation_error = error.to_string(), "Invalid DesktopFile");
+            })
+            .map(|_entries| {
+                debug!("Desktop file is valid");
+            })
     }
 
     pub fn save(&self) -> Result<(), DesktopFileError> {
@@ -786,41 +794,21 @@ impl DesktopFile {
         })
     }
 
-    fn get_domain_path(&self, domain: &str, url_path: &str) -> Result<String> {
-        let browser = self.get_browser().context("Failed to get browser")?;
-
-        let domain_path = match browser.base {
-            Base::Chromium => {
-                let domain = format!("{domain}/");
-                let domain_path = format!("{domain}{url_path}");
-                domain_path.replace('/', "_")
-            }
-            // Not needed for other browser atm
-            Base::Firefox | Base::None => {
-                format!("{domain}{url_path}")
-            }
-        };
-
-        Ok(domain_path)
-    }
-
-    /// Without extension
-    fn get_file_name(&self) -> Result<String> {
-        let file_name = format!(
-            "{}-{}-{}",
-            self.get_browser()
-                .context("Failed to get browser")?
-                .desktop_file_name_prefix,
-            config::APP_NAME_SHORT.get_value(),
-            self.get_id().context("Failed to get my id")?
-        );
-
-        Ok(file_name)
-    }
-
     fn get_save_path(&self) -> Result<PathBuf> {
         let applications_dir = &self.app_dirs.user_applications;
-        let file_name = self.get_file_name()?;
+        let wm_class = self
+            .get_startup_wm_class()
+            .context("No `StartupWMClass` on DesktopEntry")?;
+        let app_id_with_short_name = self
+            .get_id_with_app_short_name()
+            .context("No id on DesktopFile")?;
+
+        let file_name = if wm_class.ends_with(&app_id_with_short_name) {
+            wm_class
+        } else {
+            format!("{wm_class}-{app_id_with_short_name}")
+        };
+
         let mut desktop_file_path = applications_dir.join(file_name);
         desktop_file_path.add_extension("desktop");
 
@@ -867,12 +855,10 @@ impl DesktopFile {
     }
 
     fn to_new_from_browser(&self) -> Result<DesktopFile, DesktopFileError> {
-        let entries = &self.get_validated_entries()?;
-        let save_path = self.get_save_path()?;
-        let app_name_short = config::APP_NAME_SHORT.get_value();
-        let app_id = format!("{}-{}", app_name_short, entries.app_id);
+        let entries = self.get_validated_entries()?;
+        let app_id_with_short_name =
+            format!("{}-{}", config::APP_NAME_SHORT.get_value(), entries.app_id);
         let browser = &entries.browser;
-        let domain_path = self.get_domain_path(&entries.domain, &entries.url_path)?;
 
         // Edge case for firefox-esr that does not support 'param=profile-path'.
         // Normal firefox does supports this. Remove this when it's safe.
@@ -882,6 +868,18 @@ impl DesktopFile {
             .filter(|&executable| executable == "firefox-esr")
             .map(|_| ' ');
 
+        let domain_path = match browser.base {
+            Base::Chromium => {
+                let domain = format!("{}/", entries.domain);
+                let domain_path = format!("{}{}", domain, entries.url_path);
+                domain_path.replace('/', "_")
+            }
+            // Not needed for other browser atm
+            Base::Firefox | Base::None => {
+                format!("{}{}", entries.domain, entries.url_path)
+            }
+        };
+
         let mut d_str = browser.desktop_file.clone().to_string();
         d_str = d_str.replace("%{command}", &entries.browser.get_run_command()?);
         d_str = d_str.replace("%{name}", &entries.name);
@@ -889,7 +887,7 @@ impl DesktopFile {
         d_str = d_str.replace("%{domain}", &entries.domain);
         d_str = d_str.replace("%{domain_path}", &domain_path);
         d_str = d_str.replace("%{icon}", &entries.icon_path.to_string_lossy());
-        d_str = d_str.replace("%{app_id}", &app_id);
+        d_str = d_str.replace("%{app_id}", &app_id_with_short_name);
 
         if Self::replace_conditional(
             "is_isolated",
@@ -923,8 +921,16 @@ impl DesktopFile {
             )));
         }
 
-        let new_desktop_file =
-            Self::from_string(&save_path, &d_str, &self.browser_configs, &self.app_dirs)?;
+        // DesktopEntry::from_string() requires a .desktop file path
+        let mut temp_desktop_file_path = self.app_dirs.app_temp.join(&app_id_with_short_name);
+        temp_desktop_file_path.add_extension("desktop");
+
+        let new_desktop_file = Self::from_string(
+            &temp_desktop_file_path,
+            &d_str,
+            &self.browser_configs,
+            &self.app_dirs,
+        )?;
 
         new_desktop_file.set_is_owned_app();
         new_desktop_file.set_id(&entries.app_id);
@@ -945,6 +951,9 @@ impl DesktopFile {
         } else {
             new_desktop_file.set_category(&Category::Network);
         }
+
+        let save_path = new_desktop_file.get_save_path()?;
+        new_desktop_file.set_path(&save_path);
 
         Ok(new_desktop_file)
     }
@@ -1045,7 +1054,8 @@ mod tests {
         config::init();
         let app_version = config::VERSION.get_value();
         let browser_id = "org.chromium.Chromium_chromium";
-        let file_name = "org.chromium.Chromium.chromium-wah-some-test-id.desktop";
+        let file_name =
+            "org.chromium.Chromium.chrome-some.nice.url__-Default-wah-some-test-id.desktop";
 
         let expected_desktop_file = format!(
             r#"
