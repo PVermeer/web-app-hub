@@ -1054,7 +1054,7 @@ Categories=Network
 Exec=env CHROME_WEB_APP_DESKTOP_ID_PREFIX="org.chromium.Chromium." flatpak run org.chromium.Chromium --no-first-run --app="https://some.nice.url" --class=chrome-some.nice.url__-Default --name=chrome-some.nice.url__-Default --user-data-dir=/tmp/WebAppHub/test_profile --start-maximized
 Icon=../../dev-assets/icons/YouTube.png
 Name=Test app
-StartupWMClass=org.chromium.Chromium.chromium-some.nice.url__-Default
+StartupWMClass=org.chromium.Chromium.chrome-some.nice.url__-Default
 Terminal=false
 Type=Application
 Version=1.0
