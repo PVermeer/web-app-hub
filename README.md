@@ -39,7 +39,6 @@ system_bin: chromium-browser # Optional: System binary path. Can also be an arra
 #   - brave
 can_isolate: true # Supports profile isolation
 can_start_maximized: true # Supports maximized launch
-desktop_file_name_prefix: org.chromium.Chromium.chromium
 base: chromium # Base browser type: chromium or firefox
 profile_setup_keybind: Ctrl+S # Optional: Keybind to enable ui for browser profile setup displayed on the browser. Defaults to the base browser keybind.
 issues: # Optional: Known limitations
@@ -51,16 +50,24 @@ issues: # Optional: Known limitations
 
 Create a matching `.desktop` file in the `desktop-files` directory:
 
-```desktop
+```ini
 [Desktop Entry]
 Version=1.0
 Type=Application
 Terminal=false
 Name=%{name}
-Exec=%{command} --no-first-run --app="%{url}" --class=chrome-%{domain_path}-Default --name=chrome-%{domain_path}-Default %{is_isolated ? --user-data-dir} %{is_maximized ? --start-maximized}
+Exec=env CHROME_WEB_APP_DESKTOP_ID_PREFIX="org.chromium.Chromium." %{command} --no-first-run --app="%{url}" --class=chrome-%{domain_path}-Default --name=chrome-%{domain_path}-Default %{is_isolated ? --user-data-dir} %{is_maximized ? --start-maximized}
 X-MultipleArgs=false
 Icon=%{icon}
-StartupWMClass=chrome-%{domain_path}-Default
+StartupWMClass=org.chromium.Chromium.chrome-%{domain_path}-Default
+```
+
+#### File name
+
+The resulting desktop file name for the web app is `<StartupWMClass>-<app_id>`:
+
+```
+org.chromium.Chromium.chrome-www.google.com__-Default-wah-7sP7lBWQ.desktop
 ```
 
 ### Template Variables
@@ -69,15 +76,15 @@ The desktop file supports variable substitution using the `%{variable}` syntax.
 
 #### Standard Variables
 
-| Variable         | Description                                       |
-| ---------------- | ------------------------------------------------- |
-| `%{command}`     | Browser launch command (Flatpak or system binary) |
-| `%{name}`        | Web application name                              |
-| `%{url}`         | Complete application URL                          |
-| `%{domain}`      | Domain portion of the URL                         |
-| `%{domain_path}` | Sanitized domain and path combination             |
-| `%{icon}`        | Path to the application icon                      |
-| `%{app_id}`      | Generated application identifier                  |
+| Variable         | Description                                                               |
+| ---------------- | ------------------------------------------------------------------------- |
+| `%{command}`     | Browser launch command (Flatpak or system binary)                         |
+| `%{name}`        | Web application name                                                      |
+| `%{url}`         | Complete application URL                                                  |
+| `%{domain}`      | Domain portion of the URL                                                 |
+| `%{domain_path}` | Sanitized domain and path combination (for chromium: www.youtube.com\_\_) |
+| `%{icon}`        | Path to the application icon                                              |
+| `%{app_id}`      | Generated application identifier (wah-Hklq4sJp)                           |
 
 #### Conditional Variables
 
