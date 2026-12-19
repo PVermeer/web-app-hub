@@ -1,3 +1,13 @@
+## [1.6.0] - 2026-12-19
+
+### 🚀 Features
+
+- *(browser)* Added waterfox
+
+### 📚 Documentation
+
+- *(readme)* Update readme
+- *(readme)* Added path warning for StartupWMClass
 ## [1.5.2] - 2026-12-15
 
 ### 🐛 Bug Fixes
@@ -10,6 +20,7 @@
 
 - *(dev)* Update dev-container
 - *(browsers)* Allow browsers without a base
+- *(release)* V1.5.2
 ## [1.5.1] - 2026-12-07
 
 ### 🐛 Bug Fixes
@@ -49,20 +60,3 @@
 
 - *(dev)* Install browsers script added flathub remote
 - *(release)* V1.4.0
-## [1.3.0] - 2026-10-25
-
-### 🚀 Features
-
-- *(deps)* Gnome 51 + dep updates + dep fixes
-
-### ⚙️ Miscellaneous Tasks
-
-- *(dev)* Update dev-container
-- *(clippy)* Fix clippy errors
-- *(dev)* Updated dev-container
-- *(release)* V1.3.0
-
-### 💼 Other
-
-- *(deps)* Bump xxhash-rust (#69)
-- *(deps)* Bump rustls (#73)
