@@ -69,6 +69,7 @@ The resulting desktop file name for the web app is `<StartupWMClass>-<app_id>`:
 ```
 org.chromium.Chromium.chrome-www.google.com__-Default-wah-7sP7lBWQ.desktop
 ```
+Warning: `StartupWMClass` must not contain invalid path characters (e.g. '/').
 
 ### Template Variables
 
