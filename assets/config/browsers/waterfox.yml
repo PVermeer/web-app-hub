@@ -1,0 +1,16 @@
+name: Waterfox
+flatpak: net.waterfox.waterfox
+system_bin: waterfox
+can_isolate: true
+base: firefox
+issues:
+  en:
+    - Unable to remove ui when not isolated
+  nl:
+    - UI kan niet worden verwijderd zonder isolatie
+  es:
+    - No se puede eliminar la interfaz de usuario cuando no está aislado
+  it:
+    - Impossibile rimuovere l'interfaccia utente se non isolata
+  de:
+    - Ohne Isolation lassen sich Browser-Bedienelemente nicht entfernen

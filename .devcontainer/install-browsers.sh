@@ -37,6 +37,7 @@ sudo dnf config-manager setopt google-chrome.enabled=1
 system_repos=(
     "https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo"
     "https://repo.librewolf.net/librewolf.repo"
+    "https://download.opensuse.org/repositories/isv:/BrowserWorks/Fedora_Rawhide/isv:BrowserWorks.repo"
 )
 
 copr_repos=(
@@ -62,6 +63,7 @@ system_browsers=(
     "librewolf"
     "firefox-esr"
     "zen-browser"
+    "waterfox"
 )
 sudo dnf install -y "${system_browsers[@]}"
 mkdir -p ~/.local/bin
@@ -92,6 +94,7 @@ flatpak_browsers=(
     "app.zen_browser.zen"
     "io.gitlab.librewolf-community"
     "org.garudalinux.firedragon"
+    "net.waterfox.waterfox"
 )
 flatpak "$1" install -y flathub "${flatpak_browsers[@]}"
 sudo flatpak --installation=some_custom_installation install -y flathub org.chromium.Chromium
