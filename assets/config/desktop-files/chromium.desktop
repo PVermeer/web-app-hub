@@ -7,3 +7,4 @@ Exec=env CHROME_WEB_APP_DESKTOP_ID_PREFIX="org.chromium.Chromium." %{command} --
 X-MultipleArgs=false
 Icon=%{icon}
 StartupWMClass=org.chromium.Chromium.chrome-%{domain_path}-Default
+X-Purism-FormFactor=Workstation;Mobile;

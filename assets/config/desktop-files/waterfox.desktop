@@ -7,3 +7,4 @@ Exec=%{command} --class=net.waterfox.waterfox.waterfox-%{app_id} --name=net.wate
 X-MultipleArgs=false
 Icon=%{icon}
 StartupWMClass=net.waterfox.waterfox.waterfox-%{app_id}
+X-Purism-FormFactor=Workstation;Mobile;

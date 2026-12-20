@@ -7,3 +7,4 @@ Exec=env CHROME_WEB_APP_DESKTOP_ID_PREFIX="com.vivaldi.Vivaldi." %{command} --no
 X-MultipleArgs=false
 Icon=%{icon}
 StartupWMClass=com.vivaldi.Vivaldi.vivaldi-%{domain_path}-Default
+X-Purism-FormFactor=Workstation;Mobile;

@@ -7,3 +7,4 @@ Exec=env CHROME_WEB_APP_DESKTOP_ID_PREFIX="com.brave-origin.Browser." %{command}
 X-MultipleArgs=false
 Icon=%{icon}
 StartupWMClass=com.brave-origin.Browser.brave-%{domain_path}-Default
+X-Purism-FormFactor=Workstation;Mobile;

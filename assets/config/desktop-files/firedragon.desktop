@@ -7,3 +7,4 @@ Exec=%{command} --class=org.garudalinux.firedragon.firedragon-%{app_id} --name=o
 X-MultipleArgs=false
 Icon=%{icon}
 StartupWMClass=org.garudalinux.firedragon.firedragon-%{app_id}
+X-Purism-FormFactor=Workstation;Mobile;

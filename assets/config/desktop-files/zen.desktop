@@ -7,3 +7,4 @@ Exec=%{command} --class=app.zen_browser.zen.zen-%{app_id} --name=app.zen_browser
 X-MultipleArgs=false
 Icon=%{icon}
 StartupWMClass=app.zen_browser.zen.zen-%{app_id}
+X-Purism-FormFactor=Workstation;Mobile;

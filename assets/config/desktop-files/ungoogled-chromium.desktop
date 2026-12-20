@@ -7,3 +7,4 @@ Exec=env CHROME_WEB_APP_DESKTOP_ID_PREFIX="io.github.ungoogled_software.ungoogle
 X-MultipleArgs=false
 Icon=%{icon}
 StartupWMClass=io.github.ungoogled_software.ungoogled_chromium.flextop.chrome-%{domain_path}-Default
+X-Purism-FormFactor=Workstation;Mobile;

@@ -7,3 +7,4 @@ Exec=%{command} --class=io.gitlab.librewolf-community.librewolf-community-%{app_
 X-MultipleArgs=false
 Icon=%{icon}
 StartupWMClass=io.gitlab.librewolf-community.librewolf-community-%{app_id}
+X-Purism-FormFactor=Workstation;Mobile;
