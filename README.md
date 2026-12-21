@@ -69,6 +69,7 @@ The resulting desktop file name for the web app is `<StartupWMClass>-<app_id>`:
 ```
 org.chromium.Chromium.chrome-www.google.com__-Default-wah-7sP7lBWQ.desktop
 ```
+
 Warning: `StartupWMClass` must not contain invalid path characters (e.g. '/').
 
 ### Template Variables
@@ -77,24 +78,26 @@ The desktop file supports variable substitution using the `%{variable}` syntax.
 
 #### Standard Variables
 
-| Variable         | Description                                                               |
-| ---------------- | ------------------------------------------------------------------------- |
-| `%{command}`     | Browser launch command (Flatpak or system binary)                         |
-| `%{name}`        | Web application name                                                      |
-| `%{url}`         | Complete application URL                                                  |
-| `%{domain}`      | Domain portion of the URL                                                 |
-| `%{domain_path}` | Sanitized domain and path combination (for chromium: www.youtube.com\_\_) |
-| `%{icon}`        | Path to the application icon                                              |
-| `%{app_id}`      | Generated application identifier (wah-Hklq4sJp)                           |
+| Variable          | Description                                                               |
+| ----------------- | ------------------------------------------------------------------------- |
+| `%{command}`      | Browser launch command (Flatpak or system binary)                         |
+| `%{name}`         | Web application name                                                      |
+| `%{url}`          | Complete application URL                                                  |
+| `%{domain}`       | Domain portion of the URL                                                 |
+| `%{domain_path}`  | Sanitized domain and path combination (for chromium: www.youtube.com\_\_) |
+| `%{icon}`         | Path to the application icon                                              |
+| `%{app_id}`       | Generated application identifier (wah-Hklq4sJp)                           |
+| `%{profile_path}` | Generated profile path, if app is isolated (empty or /home/user/path)     |
 
 #### Conditional Variables
 
 Conditional variables use the syntax `%{condition ? value}` and are only included when the condition is met.
 
-| Conditional                | Description                                                          |
-| -------------------------- | -------------------------------------------------------------------- |
-| `%{is_isolated ? --flag}`  | Expands to `--flag=<profile-path>` when profile isolation is enabled |
-| `%{is_maximized ? --flag}` | Expands to `--flag` when start maximized is enabled                  |
+| Conditional                               | Description                                                           |
+| ----------------------------------------- | --------------------------------------------------------------------- |
+| `%{is_isolated ? --flag=%{profile_path}}` | Expands to `--flag=/home/user/path` when profile isolation is enabled |
+| `%{is_maximized ? --flag}`                | Expands to `--flag` when start maximized is enabled                   |
+| `%{is_flatpak ? <some value>}`            | Expands to `<some value>` when browser is installed as a flatpak      |
 
 ### Profile Extras
 

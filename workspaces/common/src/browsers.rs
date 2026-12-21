@@ -66,6 +66,7 @@ pub struct BrowserYaml {
     can_isolate: bool,
     #[serde(default)]
     can_start_maximized: bool,
+    desktop_file_name_prefix: String,
     #[serde(default)]
     base: Base,
     profile_setup_keybind: Option<String>,
@@ -91,6 +92,7 @@ pub struct Browser {
     pub flatpak_id: Option<String>,
     pub executable: Option<String>,
     pub desktop_file: DesktopEntry,
+    pub desktop_file_name_prefix: String,
     pub base: Base,
     pub issues: HashMap<String, Vec<String>>,
     pub config_name: String,
@@ -121,6 +123,7 @@ impl Browser {
             Installation::None => (None, None),
         };
         let desktop_file = browser_config.desktop_file.clone();
+        let desktop_file_name_prefix = browser_config.config_yaml.desktop_file_name_prefix.clone();
         let config_name = browser_config.config_name.clone();
         let base = browser_config.config_yaml.base.clone();
         let issues = browser_config.config_yaml.issues.clone();
@@ -136,6 +139,7 @@ impl Browser {
             flatpak_id,
             executable,
             desktop_file,
+            desktop_file_name_prefix,
             config_name,
             profile_setup_keybind,
             configs: browser_configs.clone(),
@@ -501,6 +505,7 @@ impl BrowserConfigs {
             flatpak_id: None,
             executable: None,
             desktop_file: DesktopEntry::from_appid("No browser".to_string()),
+            desktop_file_name_prefix: String::default(),
             config_name: String::default(),
             profile_setup_keybind: None,
             configs: self.clone(),

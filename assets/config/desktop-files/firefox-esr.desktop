@@ -3,7 +3,7 @@ Version=1.0
 Type=Application
 Terminal=false
 Name=%{name}
-Exec=%{command} --class=org.mozilla.firefox-esr.firefox-esr-%{app_id} --name=org.mozilla.firefox-esr.firefox-esr-%{app_id} %{is_isolated ? --profile} --no-remote %{url}
+Exec=%{command} --class=org.mozilla.firefox-esr.firefox-esr-%{app_id} --name=org.mozilla.firefox-esr.firefox-esr-%{app_id} %{is_isolated ? --profile %{profile_path}} --no-remote %{url}
 X-MultipleArgs=false
 Icon=%{icon}
 StartupWMClass=org.mozilla.firefox-esr.firefox-esr-%{app_id}

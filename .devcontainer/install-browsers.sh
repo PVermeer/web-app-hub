@@ -2,9 +2,62 @@
 
 set -e
 
-if [ "$1" != "--user" ] && [ "$1" != "--system" ]; then
+if [ "$1" != "--user" ] && [ "$1" != "--system" ] && [ "$1" != "--run-all-browsers" ]; then
     echo Please provide --user or --system argument
     exit 1
+fi
+
+system_browsers=(
+    "chromium"
+    "firefox"
+    "brave-browser"
+    "brave-origin"
+    "google-chrome-stable"
+    "vivaldi-stable"
+    "opera-stable"
+    "librewolf"
+    "firefox-esr"
+    "zen-browser"
+    "waterfox"
+)
+system_browser_binaries=(
+    "chromium-browser"
+    "firefox"
+    "brave-browser"
+    "brave-origin"
+    "google-chrome-stable"
+    "vivaldi-stable"
+    "opera"
+    "librewolf"
+    "firefox-esr"
+    "zen-browser"
+    "waterfox"
+)
+
+flatpak_browsers=(
+    "com.brave.Browser"
+    "io.github.ungoogled_software.ungoogled_chromium"
+    "com.google.Chrome"
+    "com.vivaldi.Vivaldi"
+    "com.opera.Opera"
+    "org.mozilla.firefox"
+    "one.ablaze.floorp"
+    "app.zen_browser.zen"
+    "io.gitlab.librewolf-community"
+    "org.garudalinux.firedragon"
+    "net.waterfox.waterfox"
+)
+
+if [ "$1" = "--run-all-browsers" ]; then
+    for browser in "${system_browser_binaries[@]}"; do
+        $browser >/dev/null 2>&1 || echo "Failed to launch browser: $browser" &
+    done
+
+    for browser in "${flatpak_browsers[@]}"; do
+        flatpak run "$browser" >/dev/null 2>&1 || echo "Failed to launch browser: $browser" &
+    done
+
+    exit 0
 fi
 
 echo "==== Starting browser installs"
@@ -52,19 +105,6 @@ for repo in "${copr_repos[@]}"; do
     sudo dnf copr enable -y "$repo" || true
 done
 
-system_browsers=(
-    "chromium"
-    "firefox"
-    "brave-browser"
-    "brave-origin"
-    "google-chrome-stable"
-    "vivaldi-stable"
-    "opera-stable"
-    "librewolf"
-    "firefox-esr"
-    "zen-browser"
-    "waterfox"
-)
 sudo dnf install -y "${system_browsers[@]}"
 mkdir -p ~/.local/bin
 ln -sf "$(which brave-browser)" ~/.local/bin/brave # Install both brave-browser and brave
@@ -82,20 +122,6 @@ StorageType=harddisk
 flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 flatpak --installation="some_custom_installation" remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 
-flatpak_browsers=(
-    "com.brave.Browser"
-    "io.github.ungoogled_software.ungoogled_chromium"
-    "com.google.Chrome"
-    "org.gnome.Epiphany"
-    "com.vivaldi.Vivaldi"
-    "com.opera.Opera"
-    "org.mozilla.firefox"
-    "one.ablaze.floorp"
-    "app.zen_browser.zen"
-    "io.gitlab.librewolf-community"
-    "org.garudalinux.firedragon"
-    "net.waterfox.waterfox"
-)
 flatpak "$1" install -y flathub "${flatpak_browsers[@]}"
 sudo flatpak --installation=some_custom_installation install -y flathub org.chromium.Chromium
 

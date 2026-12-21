@@ -3,8 +3,8 @@ Version=1.0
 Type=Application
 Terminal=false
 Name=%{name}
-Exec=env CHROME_WEB_APP_DESKTOP_ID_PREFIX="com.google.Chrome.flextop." %{command} --no-first-run --app="%{url}" --class=chrome-%{domain_path}-Default --name=chrome-%{domain_path}-Default %{is_isolated ? --user-data-dir} %{is_maximized ? --start-maximized}
+Exec=%{command} --no-first-run --app="%{url}" --class=chrome-%{domain_path}-Default --name=chrome-%{domain_path}-Default %{is_isolated ? --user-data-dir=%{profile_path}} %{is_maximized ? --start-maximized}
 X-MultipleArgs=false
 Icon=%{icon}
-StartupWMClass=com.google.Chrome.flextop.chrome-%{domain_path}-Default
+StartupWMClass=%{is_flatpak ? com.google.Chrome.flextop.}chrome-%{domain_path}-Default
 X-Purism-FormFactor=Workstation;Mobile;

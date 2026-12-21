@@ -796,18 +796,15 @@ impl DesktopFile {
 
     fn get_save_path(&self) -> Result<PathBuf> {
         let applications_dir = &self.app_dirs.user_applications;
-        let wm_class = self
-            .get_startup_wm_class()
-            .context("No `StartupWMClass` on DesktopEntry")?;
-        let app_id_with_short_name = self
+        let desktop_file_name_prefix = &self
+            .get_browser()
+            .context("Failed to get browser")?
+            .desktop_file_name_prefix;
+        let app_id = self
             .get_id_with_app_short_name()
-            .context("No id on DesktopFile")?;
+            .context("Failed to get id???")?;
 
-        let file_name = if wm_class.ends_with(&app_id_with_short_name) {
-            wm_class
-        } else {
-            format!("{wm_class}-{app_id_with_short_name}")
-        };
+        let file_name = format!("{desktop_file_name_prefix}-{app_id}");
 
         let mut desktop_file_path = applications_dir.join(file_name);
         desktop_file_path.add_extension("desktop");
@@ -815,60 +812,35 @@ impl DesktopFile {
         Ok(desktop_file_path)
     }
 
-    fn replace_conditional(
-        conditional_key: &str,
-        set_value: bool,
-        with_value: Option<&str>,
-        separator: Option<char>,
-        d_str: &mut String,
-    ) -> Result<()> {
-        let separator = separator.unwrap_or('=');
+    fn replace_variable(key: &str, replacement: Option<&str>, d_str: &str) -> String {
+        let variable = format!("%{{{key}}}");
+        let replacement = replacement.unwrap_or_default();
 
-        let optional_replace_value = Regex::new(&format!(r"%\{{{conditional_key}\s*\?\s*([^}}]+)"))
-            .context(format!(
-                "Failed to compile regex for captures with conditional key: {conditional_key}"
-            ))
-            .inspect_err(|error| error!(?error))?
-            .captures(&*d_str)
-            .and_then(|caps| caps.get(1).map(|value| value.as_str().to_string()));
+        d_str.replace(&variable, replacement)
+    }
 
-        if let Some(replace_value) = optional_replace_value {
-            let re = Regex::new(&format!(r"%\{{{conditional_key}\s*\?\s*[^}}]+\}}"))
-                .context(format!(
-                    "Failed to compile regex for replacement with conditional key:
-                    {conditional_key}"
-                ))
-                .inspect_err(|error| error!(?error))?;
+    fn replace_conditional_variable(key: &str, condition: bool, d_str: &str) -> String {
+        let pattern = format!(
+            r"%\{{{} \? ((?:[^{{}}]|\%?\{{[^{{}}]*\}})*)\}}",
+            regex::escape(key)
+        );
 
-            let replacement = if set_value && let Some(with_value) = with_value {
-                format!("{replace_value}{separator}{with_value}")
-            } else if set_value {
-                replace_value
-            } else {
-                String::new()
-            };
+        let re = Regex::new(&pattern)
+            .expect("Failed to create variable replacement regex for DesktopFile");
 
-            *d_str = re.replace_all(&*d_str, replacement).to_string();
+        if condition {
+            re.replace_all(d_str, "$1").into_owned()
+        } else {
+            re.replace_all(d_str, "").into_owned()
         }
-
-        Ok(())
     }
 
     fn to_new_from_browser(&self) -> Result<DesktopFile, DesktopFileError> {
         let entries = self.get_validated_entries()?;
         let app_id_with_short_name =
             format!("{}-{}", config::APP_NAME_SHORT.get_value(), entries.app_id);
-        let browser = &entries.browser;
 
-        // Edge case for firefox-esr that does not support 'param=profile-path'.
-        // Normal firefox does supports this. Remove this when it's safe.
-        let argument_separator = browser
-            .executable
-            .as_ref()
-            .filter(|&executable| executable == "firefox-esr")
-            .map(|_| ' ');
-
-        let domain_path = match browser.base {
+        let domain_path = match entries.browser.base {
             Base::Chromium => {
                 let domain = format!("{}/", entries.domain);
                 let domain_path = format!("{}{}", domain, entries.url_path);
@@ -880,46 +852,35 @@ impl DesktopFile {
             }
         };
 
-        let mut d_str = browser.desktop_file.clone().to_string();
-        d_str = d_str.replace("%{command}", &entries.browser.get_run_command()?);
-        d_str = d_str.replace("%{name}", &entries.name);
-        d_str = d_str.replace("%{url}", &entries.url);
-        d_str = d_str.replace("%{domain}", &entries.domain);
-        d_str = d_str.replace("%{domain_path}", &domain_path);
-        d_str = d_str.replace("%{icon}", &entries.icon_path.to_string_lossy());
-        d_str = d_str.replace("%{app_id}", &app_id_with_short_name);
-
-        if Self::replace_conditional(
-            "is_isolated",
-            entries.profile_path.is_some(),
+        let mut d_str = entries.browser.desktop_file.clone().to_string();
+        d_str =
+            Self::replace_variable("command", Some(&entries.browser.get_run_command()?), &d_str);
+        d_str = Self::replace_variable("name", Some(&entries.name), &d_str);
+        d_str = Self::replace_variable("url", Some(&entries.url), &d_str);
+        d_str = Self::replace_variable("domain", Some(&entries.domain), &d_str);
+        d_str = Self::replace_variable("domain_path", Some(&domain_path), &d_str);
+        d_str = Self::replace_variable("icon", Some(&entries.icon_path.to_string_lossy()), &d_str);
+        d_str = Self::replace_variable("app_id", Some(&app_id_with_short_name), &d_str);
+        d_str = Self::replace_variable(
+            "profile_path",
             entries
                 .profile_path
                 .as_ref()
-                .map(|profile_path| profile_path.to_string_lossy())
+                .map(|path| path.to_string_lossy())
                 .as_deref(),
-            argument_separator,
-            &mut d_str,
-        )
-        .is_err()
-        {
-            return Err(DesktopFileError::Other(anyhow!(
-                "Failed to replace conditional 'is_isolated' in desktop file"
-            )));
-        }
+            &d_str,
+        );
 
-        if Self::replace_conditional(
-            "is_maximized",
-            entries.maximize,
-            None,
-            argument_separator,
-            &mut d_str,
-        )
-        .is_err()
-        {
-            return Err(DesktopFileError::Other(anyhow!(
-                "Failed to replace conditional 'is_maximized' in desktop file"
-            )));
-        }
+        d_str = Self::replace_conditional_variable(
+            "is_isolated",
+            entries.profile_path.is_some(),
+            &d_str,
+        );
+        d_str = Self::replace_conditional_variable("is_maximized", entries.maximize, &d_str);
+        d_str =
+            Self::replace_conditional_variable("is_flatpak", entries.browser.is_flatpak(), &d_str);
+
+        debug!(%d_str, "Replaced variables");
 
         // DesktopEntry::from_string() requires a .desktop file path
         let mut temp_desktop_file_path = self.app_dirs.app_temp.join(&app_id_with_short_name);
@@ -1054,8 +1015,7 @@ mod tests {
         config::init();
         let app_version = config::VERSION.get_value();
         let browser_id = "org.chromium.Chromium_chromium";
-        let file_name =
-            "org.chromium.Chromium.chrome-some.nice.url__-Default-wah-some-test-id.desktop";
+        let file_name = "org.chromium.Chromium.chrome-wah-some-test-id.desktop";
 
         let expected_desktop_file = format!(
             r#"
