@@ -1,3 +1,16 @@
+## [1.7.0] - 2026-12-21
+
+### 🚀 Features
+
+- *(desktop-file)* Added extention for mobile os to show in menu / app drawer (#89)
+
+### 🐛 Bug Fixes
+
+- *(desktop-file)* Chromium based non-isolated web apps match again + refactoring
+
+### 🧪 Testing
+
+- *(desktop-file)* Updated tests
 ## [1.6.0] - 2026-12-19
 
 ### 🚀 Features
@@ -8,6 +21,10 @@
 
 - *(readme)* Update readme
 - *(readme)* Added path warning for StartupWMClass
+
+### ⚙️ Miscellaneous Tasks
+
+- *(release)* V1.6.0
 ## [1.5.2] - 2026-12-15
 
 ### 🐛 Bug Fixes
@@ -46,17 +63,3 @@
 
 - *(dev)* Update dev container
 - *(release)* V1.5.0
-## [1.4.0] - 2026-11-16
-
-### 🚀 Features
-
-- *(web-app-view)* Validation is now displayed on the form fields (#77)
-
-### 🐛 Bug Fixes
-
-- *(desktop-file)* Flatpak firefox apps match again on kde taskbar (#78)
-
-### ⚙️ Miscellaneous Tasks
-
-- *(dev)* Install browsers script added flathub remote
-- *(release)* V1.4.0
