@@ -7,3 +7,4 @@ Exec=%{command} --class=one.ablaze.floorp.floorp-%{app_id} --name=one.ablaze.flo
 X-MultipleArgs=false
 Icon=%{icon}
 StartupWMClass=one.ablaze.floorp.floorp-%{app_id}
+X-Purism-FormFactor=Workstation;Mobile;

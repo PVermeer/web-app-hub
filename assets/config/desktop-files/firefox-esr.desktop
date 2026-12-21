@@ -7,3 +7,4 @@ Exec=%{command} --class=org.mozilla.firefox-esr.firefox-esr-%{app_id} --name=org
 X-MultipleArgs=false
 Icon=%{icon}
 StartupWMClass=org.mozilla.firefox-esr.firefox-esr-%{app_id}
+X-Purism-FormFactor=Workstation;Mobile;
