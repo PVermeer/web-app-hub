@@ -1,13 +1,15 @@
 use super::{SwitchRowAppExt, form::FormField};
 use common::desktop_file::DesktopFile;
-use gtk::prelude::WidgetExt;
-use libadwaita::SwitchRow;
+use gtk::{Image, prelude::WidgetExt};
+use libadwaita::{SwitchRow, prelude::ActionRowExt};
 use std::rc::Rc;
 use tracing::debug;
 
 pub struct IsolateRow {
     pub switch_row: SwitchRow,
     desktop_file: Rc<DesktopFile>,
+    cannot_isolate_icon: Image,
+    only_isolate_icon: Image,
 }
 
 impl IsolateRow {
@@ -15,13 +17,24 @@ impl IsolateRow {
         let switch_row = SwitchRow::builder()
             .title(t!("web_apps.web_app_view.isolate.title"))
             .subtitle(t!("web_apps.web_app_view.isolate.subtitle"))
-            .tooltip_text(t!("web_apps.web_app_view.isolate.disabled"))
             .build()
             .fix_switch_focus();
+
+        let cannot_isolate_icon = Image::from_icon_name("dialog-warning-symbolic");
+        cannot_isolate_icon.set_tooltip_text(Some(&t!("web_apps.web_app_view.isolate.disabled")));
+        cannot_isolate_icon.set_visible(false);
+        switch_row.add_suffix(&cannot_isolate_icon);
+
+        let only_isolate_icon = Image::from_icon_name("dialog-warning-symbolic");
+        only_isolate_icon.set_tooltip_text(Some(&t!("web_apps.web_app_view.isolate.required")));
+        only_isolate_icon.set_visible(false);
+        switch_row.add_suffix(&only_isolate_icon);
 
         Rc::new(Self {
             switch_row,
             desktop_file: desktop_file.clone(),
+            cannot_isolate_icon,
+            only_isolate_icon,
         })
     }
 
@@ -74,18 +87,29 @@ impl IsolateRow {
     fn set_from_desktop_file(&self) {
         let browser = self.desktop_file.get_browser();
         let browser_can_isolate = browser.as_ref().is_some_and(|browser| browser.can_isolate);
+        let browser_only_isolate = browser
+            .as_ref()
+            .is_some_and(|browser| browser.isolate_required);
         let is_isolated = self.desktop_file.get_profile_path().is_some();
 
         self.switch_row.set_active(is_isolated);
-        self.switch_row.set_sensitive(browser_can_isolate);
-        self.switch_row.set_has_tooltip(!browser_can_isolate);
+        self.switch_row
+            .set_sensitive(browser_can_isolate && !browser_only_isolate);
+        self.cannot_isolate_icon.set_visible(!browser_can_isolate);
+        self.only_isolate_icon.set_visible(browser_only_isolate);
 
-        if let Some(browser) = browser
-            && !browser.can_isolate
-            && is_isolated
-        {
-            debug!("Found desktop file with isolate on a browser that is incapable");
-            self.switch_row.set_active(false);
+        if let Some(browser) = browser {
+            if !browser.can_isolate && is_isolated {
+                debug!("Found desktop file with isolate on a browser that is incapable");
+                self.switch_row.set_active(false);
+            }
+
+            if browser.isolate_required && !is_isolated {
+                debug!(
+                    "Found desktop file with no isolation on a browser that is only works with isolation"
+                );
+                self.switch_row.set_active(true);
+            }
         }
     }
 }

@@ -1,2 +1,8 @@
-keys_not_translated: {}
+keys_not_translated:
+  es:
+  - web_apps.web_app_view.isolate.required
+  it:
+  - web_apps.web_app_view.isolate.required
+  de:
+  - web_apps.web_app_view.isolate.required
 extra_keys_in_translations: {}

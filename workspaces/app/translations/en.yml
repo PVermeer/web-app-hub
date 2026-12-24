@@ -31,6 +31,7 @@ web_apps:
       title: Isolate
       subtitle: Use an isolated profile
       disabled: The selected browser is not capable of isolation
+      required: The selected browser requires isolation
     maximize:
       title: Maximize
       subtitle: Always start the app maximized

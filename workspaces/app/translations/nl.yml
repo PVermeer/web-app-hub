@@ -31,6 +31,7 @@ web_apps:
       title: Isoleren
       subtitle: Gebruik een geïsoleerd profiel
       disabled: De geselecteerde browser ondersteunt geen isolatie
+      required: De geselecteerde browser vereist isolatie
     maximize:
       title: Maximaliseren
       subtitle: Start de app altijd gemaximaliseerd

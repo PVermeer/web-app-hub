@@ -65,6 +65,8 @@ pub struct BrowserYaml {
     #[serde(default)]
     can_isolate: bool,
     #[serde(default)]
+    isolate_required: bool,
+    #[serde(default)]
     can_start_maximized: bool,
     desktop_file_name_prefix: String,
     #[serde(default)]
@@ -88,6 +90,7 @@ pub struct Browser {
     pub name: String,
     pub installation: Installation,
     pub can_isolate: bool,
+    pub isolate_required: bool,
     pub can_start_maximized: bool,
     pub flatpak_id: Option<String>,
     pub executable: Option<String>,
@@ -116,6 +119,7 @@ impl Browser {
         let icon_names = Self::get_icon_names_from_config(browser_config);
         let name = browser_config.config_yaml.name.clone();
         let can_isolate = browser_config.config_yaml.can_isolate;
+        let isolate_required = browser_config.config_yaml.isolate_required;
         let can_start_maximized = browser_config.config_yaml.can_start_maximized;
         let (flatpak_id, executable) = match &installation {
             Installation::System(system_bin) => (None, Some(system_bin.clone())),
@@ -135,6 +139,7 @@ impl Browser {
             name,
             installation,
             can_isolate,
+            isolate_required,
             can_start_maximized,
             flatpak_id,
             executable,
@@ -501,6 +506,7 @@ impl BrowserConfigs {
             name: Self::NO_BROWSER_NAME.to_string(),
             installation: Installation::None,
             can_isolate: false,
+            isolate_required: false,
             can_start_maximized: false,
             flatpak_id: None,
             executable: None,

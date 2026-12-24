@@ -2,6 +2,7 @@ name: Waterfox
 flatpak: net.waterfox.waterfox
 system_bin: waterfox
 can_isolate: true
+isolate_required: true
 desktop_file_name_prefix: net.waterfox.waterfox.waterfox
 base: firefox
 issues:

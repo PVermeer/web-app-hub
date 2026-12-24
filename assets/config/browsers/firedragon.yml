@@ -5,6 +5,7 @@ system_bin:
   - firedragon-browser
   - firedragon-bin
 can_isolate: true
+isolate_required: true
 desktop_file_name_prefix: org.garudalinux.firedragon.firedragon
 base: firefox
 issues:

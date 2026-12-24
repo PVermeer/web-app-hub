@@ -2,6 +2,7 @@ name: Floorp
 flatpak: one.ablaze.floorp
 system_bin: floorp
 can_isolate: true
+isolate_required: true
 desktop_file_name_prefix: one.ablaze.floorp.floorp
 base: firefox
 issues:

@@ -4,6 +4,7 @@ system_bin:
   - zen-browser
   - zen-browser-bin
 can_isolate: true
+isolate_required: true
 desktop_file_name_prefix: app.zen_browser.zen.zen
 base: firefox
 profile_setup_keybind: Ctrl+S
