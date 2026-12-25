@@ -129,6 +129,14 @@ info:
 
       <b>Uninstall</b>
       Uninstalling this app does <b>not</b> remove created Web Apps. Removing this applications app data will remove the icons and isolation profiles of system browsers but Web Apps may still popup on your desktop. To remove all data, delete all Web Apps before deleting this application. This will ensure everything is removed.
+  issues:
+    title: Known issues
+    text_pango: |
+      <b>All web apps appear as browser instances on KDE <a href="https://github.com/PVermeer/web-app-hub/issues/75">#75</a></b>
+      KDE 6.8.3 significantly changed taskbar application matching — a breaking change that should have been beta-tested in 6.9 rather than shipped in a stable point release. This has been buggy and unreliable. It needs upstream fixes in KDE (6.9) and updates to some Chromium-based browsers to comply with the new matching rules.
+
+      <b>Firefox-based browsers</b>
+      Firefox-based browsers cannot isolate web app windows from the main browser instance when isolation is not enabled. They reuse the already-open window configuration, so the web app window cannot be distinguished from the main browser. For now, isolation is mandatory for these browsers.
   permissions:
     title: Permissions
     text_pango: |

@@ -47,17 +47,17 @@ impl InfoPage {
     }
 
     pub fn init(&self, app: &Rc<App>) {
-        let info_pref_group = PreferencesGroup::new();
-        let expandable_pref_group = PreferencesGroup::new();
+        let pref_group = PreferencesGroup::builder().separate_rows(true).build();
 
         let general_info = Self::build_tips_row(app);
         let permisssions = Self::build_permissions_row();
+        let issues = Self::build_issues_row();
 
-        info_pref_group.add(&general_info);
-        expandable_pref_group.add(&permisssions);
+        pref_group.add(&general_info);
+        pref_group.add(&issues);
+        pref_group.add(&permisssions);
 
-        self.prefs_page.add(&info_pref_group);
-        self.prefs_page.add(&expandable_pref_group);
+        self.prefs_page.add(&pref_group);
     }
 
     fn build_tips_row(app: &Rc<App>) -> ExpanderRow {
@@ -94,6 +94,33 @@ impl InfoPage {
                     .unwrap_or_default(),
                 zen_keybind = zen_browser_keybind
             ))
+            .build();
+
+        content_box.append(&text_label);
+        row.add_row(&content_box);
+
+        row
+    }
+
+    fn build_issues_row() -> ExpanderRow {
+        let row = ExpanderRow::builder()
+            .title(t!("info.issues.title"))
+            .expanded(true)
+            .build();
+        row.add_prefix(&Image::from_icon_name("dialog-warning-symbolic"));
+
+        let content_box = gtk::Box::builder()
+            .orientation(Orientation::Vertical)
+            .margin_start(Self::CONTENT_MARGING)
+            .margin_end(Self::CONTENT_MARGING)
+            .margin_top(Self::CONTENT_MARGING)
+            .margin_bottom(Self::CONTENT_MARGING)
+            .build();
+
+        let text_label = Label::builder()
+            .use_markup(true)
+            .wrap(true)
+            .label(t!("info.issues.text_pango"))
             .build();
 
         content_box.append(&text_label);

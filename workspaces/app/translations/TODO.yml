@@ -1,8 +1,14 @@
 keys_not_translated:
-  es:
-  - web_apps.web_app_view.isolate.required
-  it:
-  - web_apps.web_app_view.isolate.required
   de:
+  - info.issues.title
+  - web_apps.web_app_view.isolate.required
+  - info.issues.text_pango
+  es:
+  - info.issues.title
+  - web_apps.web_app_view.isolate.required
+  - info.issues.text_pango
+  it:
+  - info.issues.title
+  - info.issues.text_pango
   - web_apps.web_app_view.isolate.required
 extra_keys_in_translations: {}

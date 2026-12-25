@@ -129,6 +129,14 @@ info:
 
       <b>Verwijderen</b>
       Het verwijderen van deze applicatie verwijdert <b>niet</b> de aangemaakte webapps. Het verwijderen van de toepassingsgegevens van deze applicatie verwijdert de pictogrammen en isolatieprofielen van systeembrowsers, maar webapps kunnen nog steeds op uw desktop verschijnen. Om alle gegevens te verwijderen, dient u eerst alle webapps te verwijderen voordat u deze applicatie verwijdert. Dit zorgt ervoor dat alles volledig wordt verwijderd.
+  issues:
+    title: Bekende problemen
+    text_pango: |
+      <b>All web apps appear as browser instances on KDE <a href="https://github.com/PVermeer/web-app-hub/issues/75">#75</a></b>
+      KDE 6.8.3 heeft de toepassingmatching in de taakbalk aanzienlijk gewijzigd — een wijziging die in een 6.9-beta had moeten worden getest in plaats van in een stabiele point release uit te brengen. Dit is buggy en onbetrouwbaar. Het vereist upstream-reparaties in KDE (6.9) en updates voor enkele Chromium-gebaseerde browsers om aan de nieuwe matchingsregels te voldoen.
+
+      <b>Firefox-gebaseerde browsers</b>
+      Firefox-gebaseerde browsers kunnen web app-vensters niet loskoppelen van de hoofdbrowserinstantie. Zonder isolatie hergebruiken ze de al openstaande vensterconfiguratie, waardoor het web app-venster niet van de hoofdbrowser te onderscheiden is. Voorlopig is isolatie verplicht voor deze browsers.     
   permissions:
     title: Machtigingen
     text_pango: |
