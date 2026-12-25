@@ -7,4 +7,4 @@ Keywords=WebApp;App;Software;Manager
 Name=Web App Hub
 StartupWMClass=org.pvermeer.WebAppHub
 Type=Application
-X-Purism-FormFactor=Workstation;Mobile;
+
