@@ -9,6 +9,6 @@ keys_not_translated:
   - info.issues.text_pango
   it:
   - info.issues.title
-  - info.issues.text_pango
   - web_apps.web_app_view.isolate.required
+  - info.issues.text_pango
 extra_keys_in_translations: {}

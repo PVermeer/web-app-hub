@@ -9,7 +9,7 @@ use common::{
 };
 use serde::Serialize;
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap},
     fs::{self},
     path::{Path, PathBuf},
 };
@@ -209,8 +209,8 @@ fn icon_file_name() -> String {
 fn check_translations() {
     #[derive(Serialize)]
     struct TranslationCheckYaml {
-        keys_not_translated: HashMap<String, HashSet<String>>,
-        extra_keys_in_translations: HashMap<String, HashMap<String, String>>,
+        keys_not_translated: BTreeMap<String, Vec<String>>,
+        extra_keys_in_translations: BTreeMap<String, BTreeMap<String, String>>,
     }
 
     let mut used_in_source = HashMap::new();
@@ -234,8 +234,8 @@ fn check_translations() {
     let output_file = translations_path.join(output_file_name);
     let _ = fs::remove_file(&output_file);
 
-    let mut missing_keys: HashMap<String, HashSet<String>> = HashMap::new();
-    let mut extra_keys: HashMap<String, HashMap<String, String>> = HashMap::new();
+    let mut missing_keys: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut extra_keys: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
 
     let ignore_file = |file_name: &str| file_name.ends_with(output_file_name);
     let translations =
@@ -247,7 +247,7 @@ fn check_translations() {
                 missing_keys
                     .entry(locale.clone())
                     .or_default()
-                    .insert(key.clone());
+                    .push(key.clone());
             }
         }
     }
