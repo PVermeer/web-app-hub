@@ -227,7 +227,7 @@ fn check_translations() {
     .expect("Failed to extract source files for i18n");
 
     let mut messages: Vec<_> = used_in_source.iter().collect();
-    messages.sort_by_key(|(_k, m)| m.index);
+    messages.sort_by_key(|(_key, message)| message.index);
 
     let translations_path = Path::new(&source_path).join(&config.load_path);
     let output_file_name = "TODO.yml";
@@ -241,7 +241,7 @@ fn check_translations() {
     let translations =
         rust_i18n_support::load_locales(&translations_path.to_string_lossy(), ignore_file);
 
-    for key in used_in_source.keys() {
+    for (key, _value) in messages {
         for (locale, translations) in &translations {
             if !translations.contains_key(key) {
                 missing_keys
