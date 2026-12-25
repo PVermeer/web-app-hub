@@ -1,3 +1,18 @@
+## [1.8.0] - 2026-12-25
+
+### 🚀 Features
+
+- *(issues)* Added important issues to the info page
+- *(assets)* Mark app as mobile friendly (#86)
+
+### 🐛 Bug Fixes
+
+- *(zen)* Disable little-zen feature
+- *(browsers)* Isolation is now always enabled for firefox based browsers
+
+### 💼 Other
+
+- *(translations)* Todo list is now better sorted
 ## [1.7.0] - 2026-12-21
 
 ### 🚀 Features
@@ -11,6 +26,10 @@
 ### 🧪 Testing
 
 - *(desktop-file)* Updated tests
+
+### ⚙️ Miscellaneous Tasks
+
+- *(release)* V1.7.0
 ## [1.6.0] - 2026-12-19
 
 ### 🚀 Features
@@ -53,13 +72,3 @@
 ### 💼 Other
 
 - *(deps)* Bump cookie (#81)
-## [1.5.0] - 2026-11-28
-
-### 🚀 Features
-
-- *(browser)* Added firedragon
-
-### ⚙️ Miscellaneous Tasks
-
-- *(dev)* Update dev container
-- *(release)* V1.5.0
