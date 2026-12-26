@@ -1,3 +1,14 @@
+## [1.8.1] - 2026-12-26
+
+### 🐛 Bug Fixes
+
+- *(brave)* Update brave to new chromium config
+- *(brave-origin)* Update to new chromium config
+- *(ungoogled-chromium)* Update to new chromium config
+
+### 💼 Other
+
+- *(translations)* Now use sorted messages
 ## [1.8.0] - 2026-12-25
 
 ### 🚀 Features
@@ -9,6 +20,10 @@
 
 - *(zen)* Disable little-zen feature
 - *(browsers)* Isolation is now always enabled for firefox based browsers
+
+### ⚙️ Miscellaneous Tasks
+
+- *(release)* V1.8.0
 
 ### 💼 Other
 
@@ -57,18 +72,3 @@
 - *(dev)* Update dev-container
 - *(browsers)* Allow browsers without a base
 - *(release)* V1.5.2
-## [1.5.1] - 2026-12-07
-
-### 🐛 Bug Fixes
-
-- *(desktop-file)* Ip is now a valid url again
-- *(entry-row-ext)* Applying a field now always removes the apply button
-
-### ⚙️ Miscellaneous Tasks
-
-- Typo
-- *(release)* V1.5.1
-
-### 💼 Other
-
-- *(deps)* Bump cookie (#81)
