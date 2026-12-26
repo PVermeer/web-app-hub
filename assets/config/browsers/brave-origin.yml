@@ -4,7 +4,7 @@ system_bin:
   - brave-origin-bin
 can_isolate: true
 can_start_maximized: true
-desktop_file_name_prefix: com.brave.Browser.brave-origin
+desktop_file_name_prefix: com.brave.Browser.flextop.brave-origin
 base: chromium
 issues:
   en:
