@@ -1,4 +1,0 @@
-name: Firefox (shared profile)
-flatpak: org.mozilla.firefox
-can_isolate: false
-base: firefox

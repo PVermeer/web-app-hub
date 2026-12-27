@@ -1,5 +1,0 @@
-name: Chromium (shared profile)
-flatpak: org.chromium.Chromium
-can_isolate: false
-can_start_maximized: true
-base: chromium
