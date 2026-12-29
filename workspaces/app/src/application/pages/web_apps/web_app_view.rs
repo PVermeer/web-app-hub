@@ -132,7 +132,7 @@ impl WebAppView {
         form_pref_group.add(&url_row.entry_row);
         form_pref_group.add(&isolate_row.switch_row);
         form_pref_group.add(&maximize_row.switch_row);
-        form_pref_group.add(&browser_row.combo_row);
+        form_pref_group.add(&browser_row.combo_row_app.combo_row);
 
         let bottom_pref_group = PreferencesGroup::builder().build();
         bottom_pref_group.add(&optional_row.action_row);
