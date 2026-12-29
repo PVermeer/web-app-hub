@@ -1,3 +1,5 @@
+mod settings;
+
 use crate::application::{App, window::view::View};
 use common::{
     assets,
@@ -10,6 +12,7 @@ use libadwaita::{
     gtk::{MenuButton, prelude::WidgetExt},
     prelude::{AdwDialogExt, AlertDialogExt},
 };
+use settings::Settings;
 use std::rc::Rc;
 
 pub struct AppMenu {
@@ -49,14 +52,27 @@ impl AppMenu {
         let section_1 = Menu::new();
         let section_2 = Menu::new();
 
+        let settings = self.build_settings(app);
         let reset = self.build_reset(app);
         let about = self.build_about(app);
 
+        section_1.append_item(&settings);
         section_1.append_item(&reset);
         section_2.append_item(&about);
 
         self.menu.append_section(None, &section_1);
         self.menu.append_section(None, &section_2);
+    }
+
+    fn build_settings(&self, app: &Rc<App>) -> MenuItem {
+        let settings = Settings::new(app);
+
+        self.build_menu_item(
+            &t!("app_menu.settings.title"),
+            ("settings", move || {
+                settings.show_dialog();
+            }),
+        )
     }
 
     fn build_about(&self, app: &Rc<App>) -> MenuItem {

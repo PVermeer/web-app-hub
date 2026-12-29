@@ -2,6 +2,7 @@ mod css_provider;
 mod error_dialog;
 mod icon_theme;
 mod pages;
+mod ui;
 mod window;
 
 use anyhow::{Error, Result};
@@ -11,6 +12,7 @@ use common::{
     browsers::{BrowserConfigs, BrowserIconTheme},
     cache_settings::CacheSettings,
     config::{self},
+    config_settings::ConfigSettings,
     fetch::Fetch,
     utils::{self, OnceLockExt},
 };
@@ -29,6 +31,7 @@ pub struct Locale {
 
 pub struct App {
     pub cache_settings: RefCell<CacheSettings>,
+    pub config_settings: ConfigSettings,
     pub dirs: Rc<AppDirs>,
     pub browser_configs: Rc<BrowserConfigs>,
     pub error_dialog: ErrorDialog,
@@ -49,6 +52,7 @@ impl App {
             let app_dirs = AppDirs::new().expect("Failed to get all needed directories");
             let settings = Settings::default().expect("Failed to load gtk settings");
             let cache_settings = RefCell::new(CacheSettings::new(&app_dirs));
+            let config_settings = ConfigSettings::new(&app_dirs);
             let window = AppWindow::new(adw_application);
             let fetch = Fetch::new();
             let pages = Pages::new();
@@ -64,6 +68,7 @@ impl App {
 
             Self {
                 cache_settings,
+                config_settings,
                 dirs: app_dirs,
                 browser_configs: browsers,
                 error_dialog,
@@ -83,7 +88,6 @@ impl App {
             debug!("Using icon theme: {}", self.icon_theme.theme_name());
 
             // Order matters!
-            self.window.init(self);
             self.error_dialog.init(self);
 
             assets::init(&self.dirs)?;
@@ -93,6 +97,7 @@ impl App {
             // Last
             self.pages.init(self);
 
+            self.window.init(self);
             if *self.has_created_apps.borrow() {
                 self.navigate(&Page::WebApps);
             } else {

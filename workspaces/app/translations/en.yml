@@ -156,7 +156,17 @@ info:
       <b>talk-name=org.freedesktop.Flatpak</b>
       Used to run commands outside of the sandbox. This is needed to fetch flatpak browser information and to run the created Web App from this application.
 
+app_settings:
+  title: Settings
+  web_apps:
+    title: Web App default settings
+    browser:
+      title: Default browser
+      subtitle: Set a default browser for new Web Apps
+
 app_menu:
+  settings:
+    title: Settings
   about:
     title: About %{app_name}
   reset:

@@ -11,6 +11,7 @@ pub mod assets;
 pub mod browsers;
 pub mod cache_settings;
 pub mod config;
+pub mod config_settings;
 pub mod desktop_file;
 pub mod fetch;
 pub mod url;
