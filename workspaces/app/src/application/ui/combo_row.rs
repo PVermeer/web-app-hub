@@ -1,10 +1,13 @@
 use gtk::{
     Image, Label, ListItem, SignalListItemFactory,
     gio::ListStore,
-    glib::{BoxedAnyObject, object::Cast},
+    glib::{BoxedAnyObject, SignalHandlerId, object::Cast},
     prelude::{BoxExt, ListItemExt, WidgetExt},
 };
-use libadwaita::{ComboRow, prelude::ComboRowExt};
+use libadwaita::{
+    ComboRow,
+    prelude::{ComboRowExt, PreferencesRowExt},
+};
 use std::rc::Rc;
 use tracing::error;
 
@@ -18,7 +21,8 @@ pub struct ComboRowItem {
 }
 
 pub struct ComboRowApp {
-    pub combo_row: ComboRow,
+    combo_row: ComboRow,
+    title: String,
     pub list: Vec<ComboRowItem>,
 }
 
@@ -83,7 +87,15 @@ impl ComboRowApp {
             .factory(&factory)
             .build();
 
-        Rc::new(Self { combo_row, list })
+        Rc::new(Self {
+            combo_row,
+            title: title.to_string(),
+            list,
+        })
+    }
+
+    pub fn get_combo_row(self: &Rc<Self>) -> &ComboRow {
+        &self.combo_row
     }
 
     pub fn get_selected(self: &Rc<Self>) -> Option<&ComboRowItem> {
@@ -122,6 +134,34 @@ impl ComboRowApp {
             self.combo_row.set_selected(index);
         } else {
             error!("Failed to select last on ComboRow");
+        }
+    }
+
+    pub fn connect_selected<F: Fn(&Self, &ComboRowItem) + 'static>(
+        self: &Rc<Self>,
+        f: F,
+    ) -> SignalHandlerId {
+        let self_clone = self.clone();
+
+        self.combo_row
+            .connect_selected_item_notify(move |_combo_row| {
+                let selected_item = self_clone.get_selected();
+                let Some(selected_item) = selected_item else {
+                    return;
+                };
+
+                f(&self_clone, selected_item);
+            })
+    }
+
+    pub fn set_validation(self: &Rc<Self>, valid: bool) {
+        if valid {
+            self.combo_row.remove_css_class("error");
+            self.combo_row.set_title(&self.title);
+        } else {
+            self.combo_row.add_css_class("error");
+            self.combo_row
+                .set_title(&t!("forms.validation.empty", field = &self.title));
         }
     }
 }

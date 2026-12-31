@@ -2,14 +2,11 @@ use crate::application::{
     App,
     ui::combo_row::{ComboRowApp, ComboRowItem},
 };
-use anyhow::{Error, anyhow};
 use common::browsers::Browser;
-use gtk::glib::{BoxedAnyObject, object::Cast};
+use gtk::glib::BoxedAnyObject;
 use libadwaita::{
-    PreferencesDialog, PreferencesGroup, PreferencesPage, Toast, ToastPriority,
-    prelude::{
-        AdwDialogExt, ComboRowExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt,
-    },
+    PreferencesDialog, PreferencesGroup, PreferencesPage,
+    prelude::{AdwDialogExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt},
 };
 use std::rc::Rc;
 use tracing::error;
@@ -31,7 +28,7 @@ impl Settings {
             .build();
 
         let browser_row = Self::build_browser_row(app);
-        pref_group.add(&browser_row.combo_row);
+        pref_group.add(browser_row.get_combo_row());
 
         pref_page.add(&pref_group);
         dialog.add(&pref_page);
@@ -103,22 +100,9 @@ impl Settings {
         let self_clone = self.clone();
 
         self.browser_row
-            .combo_row
-            .connect_selected_item_notify(move |browser_row| {
-                let selected_item = browser_row.selected_item();
-                let Some(selected_item) = selected_item else {
-                    return;
-                };
-                let Ok(browser_item_boxed) = selected_item.downcast::<BoxedAnyObject>() else {
-                    self_clone.error_message(
-                        "Failed to get browser",
-                        Some(&anyhow!("Failed to downcast selected item in browser_row")),
-                    );
-                    return;
-                };
-                let item = browser_item_boxed.borrow::<ComboRowItem>();
+            .connect_selected(move |_combo_row_app, item| {
                 let browser_id = item.boxed_any.as_ref().and_then(|boxed_item| {
-                    let browser = boxed_item.borrow::<Rc<Browser>>().clone();
+                    let browser = boxed_item.borrow::<Rc<Browser>>();
                     if browser.is_no_browser() {
                         None
                     } else {
@@ -131,15 +115,5 @@ impl Settings {
                     .config_settings
                     .set_default_browser(browser_id);
             });
-    }
-
-    fn error_message(&self, message: &str, error: Option<&Error>) {
-        if let Some(error) = error {
-            error!("{error:?}");
-        }
-        let toast = Toast::new(&format!("ERROR: {message}"));
-        toast.set_priority(ToastPriority::High);
-
-        self.dialog.add_toast(toast);
     }
 }

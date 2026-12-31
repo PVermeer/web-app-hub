@@ -5,26 +5,22 @@ use crate::application::{
 };
 use anyhow::anyhow;
 use common::{browsers::Browser, desktop_file::DesktopFile};
-use gtk::{glib::BoxedAnyObject, prelude::WidgetExt};
-use libadwaita::prelude::{ComboRowExt, PreferencesRowExt};
+use gtk::glib::BoxedAnyObject;
 use std::rc::Rc;
 use tracing::debug;
 
 pub struct BrowserRow {
     pub combo_row_app: Rc<ComboRowApp>,
-    title: String,
     app: Rc<App>,
     desktop_file: Rc<DesktopFile>,
 }
 
 impl BrowserRow {
     pub fn new(desktop_file: &Rc<DesktopFile>, app: &Rc<App>) -> Rc<Self> {
-        let title = t!("web_apps.web_app_view.browser.title").to_string();
         let browser_row = Self::build_browser_row(app);
 
         Rc::new(Self {
             combo_row_app: browser_row,
-            title,
             app: app.clone(),
             desktop_file: desktop_file.clone(),
         })
@@ -66,8 +62,7 @@ impl BrowserRow {
         let web_app_view_clone = web_app_view.clone();
 
         self.combo_row_app
-            .combo_row
-            .connect_selected_item_notify(move |_| {
+            .connect_selected(move |_combo_row, _item| {
                 self_clone.on_select(&web_app_view_clone);
             });
     }
@@ -149,19 +144,10 @@ impl FormField for BrowserRow {
             return false;
         };
 
-        if selected_item.is_selectable {
-            self.combo_row_app.combo_row.remove_css_class("error");
-            self.combo_row_app.combo_row.set_title(&self.title);
-        } else {
-            self.combo_row_app.combo_row.add_css_class("error");
-            self.combo_row_app
-                .combo_row
-                .set_title(&t!("forms.validation.empty", field = &self.title));
+        self.combo_row_app
+            .set_validation(selected_item.is_selectable);
 
-            return false;
-        }
-
-        true
+        selected_item.is_selectable
     }
 
     fn is_dirty(&self) -> bool {
