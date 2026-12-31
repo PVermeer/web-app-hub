@@ -159,10 +159,8 @@ info:
 app_settings:
   title: Settings
   web_apps:
-    title: Web App default settings
-    browser:
-      title: Default browser
-      subtitle: Set a default browser for new Web Apps
+    title: Web Apps
+    description: Default settings for new web apps
 
 app_menu:
   settings:

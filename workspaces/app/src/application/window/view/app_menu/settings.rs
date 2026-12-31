@@ -19,11 +19,12 @@ pub struct Settings {
 impl Settings {
     pub fn new(app: &Rc<App>) -> Rc<Self> {
         let dialog = PreferencesDialog::builder()
-            .title(t!("app_menu.settings.title"))
+            .title(t!("app_settings.title"))
             .build();
         let pref_page = PreferencesPage::new();
         let pref_group = PreferencesGroup::builder()
             .title(t!("app_settings.web_apps.title"))
+            .description(t!("app_settings.web_apps.description"))
             .build();
 
         let browser_row = build_browser_combo_row(app);

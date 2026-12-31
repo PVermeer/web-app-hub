@@ -1,47 +1,31 @@
 keys_not_translated:
   de:
-  - app_settings.web_apps.browser.title
-  - app_settings.web_apps.browser.subtitle
   - web_apps.web_app_view.isolate.required
   - info.issues.title
   - info.issues.text_pango
   - app_menu.settings.title
+  - app_settings.title
   - app_settings.web_apps.title
+  - app_settings.web_apps.description
   es:
-  - app_settings.web_apps.browser.title
-  - app_settings.web_apps.browser.subtitle
   - web_apps.web_app_view.isolate.required
   - info.issues.title
   - info.issues.text_pango
   - app_menu.settings.title
+  - app_settings.title
   - app_settings.web_apps.title
+  - app_settings.web_apps.description
   it:
-  - app_settings.web_apps.browser.title
-  - app_settings.web_apps.browser.subtitle
   - web_apps.web_app_view.isolate.required
   - info.issues.title
   - info.issues.text_pango
   - app_menu.settings.title
+  - app_settings.title
   - app_settings.web_apps.title
+  - app_settings.web_apps.description
   nl:
-  - app_settings.web_apps.browser.title
-  - app_settings.web_apps.browser.subtitle
   - app_menu.settings.title
+  - app_settings.title
   - app_settings.web_apps.title
-extra_keys_in_translations:
-  de:
-    web_apps.web_app_view.browser.no_browser: Kein Browser
-    web_apps.web_app_view.browser.subtitle: Browser auswählen
-  en:
-    app_settings.title: Settings
-    web_apps.web_app_view.browser.no_browser: No browser
-    web_apps.web_app_view.browser.subtitle: Pick a browser
-  es:
-    web_apps.web_app_view.browser.no_browser: Sin navegador
-    web_apps.web_app_view.browser.subtitle: Escoja un navegador
-  it:
-    web_apps.web_app_view.browser.no_browser: Nessun browser
-    web_apps.web_app_view.browser.subtitle: Scegli un browser
-  nl:
-    web_apps.web_app_view.browser.no_browser: Geen browser
-    web_apps.web_app_view.browser.subtitle: Selecteer een browser
+  - app_settings.web_apps.description
+extra_keys_in_translations: {}
