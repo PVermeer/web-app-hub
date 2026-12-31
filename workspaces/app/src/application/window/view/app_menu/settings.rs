@@ -1,9 +1,8 @@
 use crate::application::{
     App,
-    ui::combo_row::{ComboRowApp, ComboRowItem},
+    ui::{browser_combo_row::build_browser_combo_row, combo_row::ComboRowApp},
 };
 use common::browsers::Browser;
-use gtk::glib::BoxedAnyObject;
 use libadwaita::{
     PreferencesDialog, PreferencesGroup, PreferencesPage,
     prelude::{AdwDialogExt, PreferencesDialogExt, PreferencesGroupExt, PreferencesPageExt},
@@ -27,7 +26,7 @@ impl Settings {
             .title(t!("app_settings.web_apps.title"))
             .build();
 
-        let browser_row = Self::build_browser_row(app);
+        let browser_row = build_browser_combo_row(app);
         pref_group.add(browser_row.get_combo_row());
 
         pref_page.add(&pref_group);
@@ -44,35 +43,6 @@ impl Settings {
 
         this.show_dialog();
         this
-    }
-
-    fn build_browser_row(app: &Rc<App>) -> Rc<ComboRowApp> {
-        let mut browser_list = Vec::new();
-
-        for browser in app.browser_configs.get_installed_browsers() {
-            browser_list.push(ComboRowItem {
-                id: browser.id.clone(),
-                label: browser.get_name_with_installation(),
-                icon: Some(browser.get_icon()),
-                is_selectable: true,
-                boxed_any: Some(BoxedAnyObject::new(browser.clone())),
-            });
-        }
-
-        let no_browser = Rc::new(app.browser_configs.build_no_browser());
-        browser_list.push(ComboRowItem {
-            id: no_browser.id.clone(),
-            label: no_browser.get_name_with_installation(),
-            icon: Some(no_browser.get_icon()),
-            is_selectable: true,
-            boxed_any: Some(BoxedAnyObject::new(no_browser)),
-        });
-
-        ComboRowApp::new(
-            &t!("app_settings.web_apps.browser.title"),
-            &t!("app_settings.web_apps.browser.subtitle"),
-            browser_list,
-        )
     }
 
     pub fn show_dialog(&self) -> PreferencesDialog {
