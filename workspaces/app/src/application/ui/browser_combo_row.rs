@@ -1,6 +1,5 @@
 use super::combo_row::{ComboRowApp, ComboRowItem};
 use crate::application::App;
-use common::browsers::Browser;
 use gtk::{Image, glib::BoxedAnyObject};
 use std::rc::Rc;
 
@@ -18,9 +17,9 @@ pub fn build_browser_combo_row(app: &Rc<App>) -> Rc<ComboRowApp> {
     }
 
     browser_list.push(ComboRowItem {
-        id: Browser::NO_BROWSER_ID.to_string(),
+        id: "no_browser".to_string(),
         label: t!("web_apps.web_app_view.browser.no_browser").to_string(),
-        icon: Some(Image::from_icon_name(Browser::NO_BROWSER_ICON)),
+        icon: Some(Image::from_icon_name("dialog-warning-symbolic")),
         is_selectable: false,
         boxed_any: None,
     });

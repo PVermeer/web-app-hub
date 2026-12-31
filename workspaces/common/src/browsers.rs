@@ -169,10 +169,6 @@ impl Browser {
         !matches!(self.installation, Installation::None)
     }
 
-    pub fn is_no_browser(&self) -> bool {
-        self.name == BrowserConfigs::NO_BROWSER_NAME
-    }
-
     pub fn get_name(&self) -> String {
         self.name.clone()
     }
@@ -375,8 +371,6 @@ pub struct BrowserConfigs {
     app_dirs: Rc<AppDirs>,
 }
 impl BrowserConfigs {
-    pub const NO_BROWSER_NAME: &str = "No browser";
-
     pub fn new(icon_theme: Rc<dyn BrowserIconTheme>, app_dirs: &Rc<AppDirs>) -> Rc<Self> {
         Rc::new(Self {
             all_browsers: OnceCell::new(),
@@ -498,30 +492,6 @@ impl BrowserConfigs {
 
         debug!("Adding icon path to icon theme: {}", path.display());
         self.icon_theme.add_search_path(path);
-    }
-
-    pub fn build_no_browser(self: &Rc<Self>) -> Browser {
-        Browser {
-            id: String::default(),
-            name: Self::NO_BROWSER_NAME.to_string(),
-            installation: Installation::None,
-            can_isolate: false,
-            isolate_required: false,
-            can_start_maximized: false,
-            flatpak_id: None,
-            executable: None,
-            desktop_file: DesktopEntry::from_appid("No browser".to_string()),
-            desktop_file_name_prefix: String::default(),
-            config_name: String::default(),
-            profile_setup_keybind: None,
-            configs: self.clone(),
-            config: None,
-            icon_names: Vec::from(["dialog-warning-symbolic".to_string()]),
-            base: Base::None,
-            issues: HashMap::new(),
-            icon_theme: self.icon_theme.clone(),
-            app_dirs: self.app_dirs.clone(),
-        }
     }
 
     fn set_browsers_from_files(self: &Rc<Self>) {

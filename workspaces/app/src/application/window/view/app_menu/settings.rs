@@ -71,13 +71,9 @@ impl Settings {
 
         self.browser_row
             .connect_selected(move |_combo_row_app, item| {
-                let browser_id = item.boxed_any.as_ref().and_then(|boxed_item| {
+                let browser_id = item.boxed_any.as_ref().map(|boxed_item| {
                     let browser = boxed_item.borrow::<Rc<Browser>>();
-                    if browser.is_no_browser() {
-                        None
-                    } else {
-                        Some(browser.id.clone())
-                    }
+                    browser.id.clone()
                 });
 
                 self_clone
