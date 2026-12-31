@@ -53,12 +53,16 @@ impl AppMenu {
         let section_2 = Menu::new();
 
         let settings = self.build_settings(app);
-        let reset = self.build_reset(app);
         let about = self.build_about(app);
 
         section_1.append_item(&settings);
-        section_1.append_item(&reset);
+
         section_2.append_item(&about);
+
+        if cfg!(debug_assertions) {
+            let reset = self.build_reset(app);
+            section_1.append_item(&reset);
+        }
 
         self.menu.append_section(None, &section_1);
         self.menu.append_section(None, &section_2);

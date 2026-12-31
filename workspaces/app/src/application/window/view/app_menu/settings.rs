@@ -42,7 +42,6 @@ impl Settings {
         this.connect_dialog();
         this.connect_browser_row();
 
-        this.show_dialog();
         this
     }
 
