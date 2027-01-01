@@ -141,7 +141,8 @@ impl DesktopFile {
         }
     }
 
-    fn set_value_on_desktop_file_and_run_callbacks(&self, key: &Key, new_value: &str) {
+    /// Returns the previous value
+    fn set_value_on_desktop_file(&self, key: &Key, new_value: &str) -> String {
         let previous_value = self.get_by_key(key).unwrap_or_default();
 
         if new_value.is_empty() {
@@ -160,6 +161,11 @@ impl DesktopFile {
             &key.to_string(),
         );
 
+        previous_value
+    }
+
+    fn set_value_on_desktop_file_and_run_callbacks(&self, key: &Key, new_value: &str) {
+        let previous_value = self.set_value_on_desktop_file(key, new_value);
         self.run_on_change_callbacks(key, new_value, &previous_value);
     }
 
@@ -305,13 +311,13 @@ impl DesktopFile {
     }
 
     pub fn set_browser(&self, browser: &Rc<Browser>) {
+        self.set_value_on_desktop_file(&Key::BrowserId, &browser.id);
+
         if !browser.can_isolate {
             self.set_profile_path(None);
         } else if self.get_profile_path().is_some() {
             self.set_profile_path(self.build_profile_path(browser).ok().as_deref());
         }
-
-        self.set_value_on_desktop_file_and_run_callbacks(&Key::BrowserId, &browser.id);
     }
 
     pub fn get_maximized(&self) -> Option<bool> {
