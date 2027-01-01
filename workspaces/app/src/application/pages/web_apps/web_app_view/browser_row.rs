@@ -1,108 +1,49 @@
 use super::form::FormField;
-use crate::application::App;
+use crate::application::{
+    App,
+    ui::combo_row::{BoxedAnyObject, ComboRowApp, ComboRowItem, Image},
+};
 use anyhow::anyhow;
 use common::{browsers::Browser, desktop_file::DesktopFile};
-use gtk::{
-    Label, ListItem, SignalListItemFactory, gio,
-    glib::{BoxedAnyObject, object::Cast},
-    prelude::{BoxExt, ListItemExt, WidgetExt},
-};
-use libadwaita::{
-    ComboRow,
-    prelude::{ComboRowExt, PreferencesRowExt},
-};
 use std::rc::Rc;
-use tracing::{debug, error};
-
-struct ComboRowStateObject {
-    is_selectable: bool,
-    item: BoxedAnyObject,
-}
+use tracing::debug;
 
 pub struct BrowserRow {
-    pub combo_row: ComboRow,
-    title: String,
-    app: Rc<App>,
+    pub combo_row_app: Rc<ComboRowApp>,
     desktop_file: Rc<DesktopFile>,
-    list: gio::ListStore,
-    no_browser_boxed: BoxedAnyObject,
 }
 
 impl BrowserRow {
     pub fn new(desktop_file: &Rc<DesktopFile>, app: &Rc<App>) -> Rc<Self> {
-        let title = t!("web_apps.web_app_view.browser.title").to_string();
-        let installed_browsers = app.browser_configs.get_installed_browsers();
-        let no_browser = Rc::new(app.browser_configs.build_no_browser());
+        let mut browser_list = Vec::new();
 
-        // Some weird factory setup where the list calls factory methods...
-        // First create all data structures, then set data from ListStore.
-        // Why is this so unnecessary complicated? ¯\_(ツ)_/¯
-        let list = gio::ListStore::new::<BoxedAnyObject>();
-        for browser in installed_browsers {
-            let boxed_state_object = ComboRowStateObject {
+        for browser in app.browser_configs.get_installed_browsers() {
+            browser_list.push(ComboRowItem {
+                id: browser.id.clone(),
+                label: browser.get_name_with_installation(),
+                icon: Some(browser.get_icon()),
                 is_selectable: true,
-                item: BoxedAnyObject::new(browser.clone()),
-            };
-            let boxed = BoxedAnyObject::new(boxed_state_object);
-            list.append(&boxed);
+                boxed_any: Some(BoxedAnyObject::new(browser.clone())),
+            });
         }
-        let no_browser_boxed = BoxedAnyObject::new(ComboRowStateObject {
+
+        browser_list.push(ComboRowItem {
+            id: "no_browser".to_string(),
+            label: t!("web_apps.web_app_view.browser.no_browser").to_string(),
+            icon: Some(Image::from_icon_name("dialog-warning-symbolic")),
             is_selectable: false,
-            item: BoxedAnyObject::new(no_browser.clone()),
-        });
-        list.append(&no_browser_boxed);
-
-        let factory = SignalListItemFactory::new();
-        factory.connect_bind(|_, list_item| {
-            let Some(list_item) = list_item.downcast_ref::<ListItem>() else {
-                error!(?list_item, "Failed to downcast list item");
-                return;
-            };
-            let Some(item_state_boxed) = list_item
-                .item()
-                .and_then(|item| item.downcast::<BoxedAnyObject>().ok())
-            else {
-                error!(?list_item, "Failed to downcast boxed list item");
-                return;
-            };
-
-            let state_object = item_state_boxed.borrow::<ComboRowStateObject>();
-            let browser = state_object.item.borrow::<Rc<Browser>>();
-            let box_container = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-            let label = Label::new(Some(&browser.get_name_with_installation()));
-            let icon = browser.get_icon();
-
-            box_container.append(&icon);
-            box_container.append(&label);
-
-            if !browser.is_installed() {
-                icon.add_css_class("error");
-                box_container.add_css_class("dimmed");
-                list_item.set_activatable(false);
-                list_item.set_selectable(false);
-            }
-
-            if browser.is_no_browser() {
-                label.set_label(&t!("web_apps.web_app_view.browser.no_browser"));
-            }
-
-            list_item.set_child(Some(&box_container));
+            boxed_any: None,
         });
 
-        let combo_row = ComboRow::builder()
-            .title(&title)
-            .subtitle(t!("web_apps.web_app_view.browser.subtitle"))
-            .model(&list)
-            .factory(&factory)
-            .build();
+        let combo_row_app = ComboRowApp::new(
+            &t!("web_apps.web_app_view.browser.title"),
+            &t!("web_apps.web_app_view.browser.subtitle"),
+            browser_list,
+        );
 
         Rc::new(Self {
-            combo_row,
-            title,
-            app: app.clone(),
+            combo_row_app,
             desktop_file: desktop_file.clone(),
-            list: list.clone(),
-            no_browser_boxed: no_browser_boxed.clone(),
         })
     }
 
@@ -112,49 +53,48 @@ impl BrowserRow {
         let self_clone = self.clone();
         let web_app_view_clone = web_app_view.clone();
 
-        self.combo_row.connect_selected_item_notify(move |_| {
-            self_clone.on_select(&web_app_view_clone);
-        });
+        self.combo_row_app
+            .connect_selected(move |_combo_row, _item| {
+                self_clone.on_select(&web_app_view_clone);
+            });
     }
 
     fn on_select(&self, web_app_view: &Rc<dyn super::WebAppViewShared>) {
-        let selected_item = self.combo_row.selected_item();
-        let Some(selected_item) = selected_item else {
+        let Some(selected_item) = self.combo_row_app.get_selected() else {
             return;
         };
-        let Ok(browser_item_boxed) = selected_item.downcast::<BoxedAnyObject>() else {
+        let Some(ref boxed_any) = selected_item.boxed_any else {
             web_app_view.error_message(
                 "Failed to save browser",
-                Some(&anyhow!("Failed to downcast selected item in browser_row")),
+                Some(&anyhow!(
+                    "Failed to get browser of selected item in browser_row"
+                )),
             );
             return;
         };
-        let item_state = browser_item_boxed.borrow::<ComboRowStateObject>();
-        let browser = item_state.item.borrow::<Rc<Browser>>();
 
+        let browser = boxed_any.borrow::<Rc<Browser>>();
         self.desktop_file.set_browser(&browser);
     }
 
     fn set_from_desktop_file(&self, web_app_view: &Rc<dyn super::WebAppViewShared>) {
-        let installed_browsers = self.app.browser_configs.get_installed_browsers();
+        if let Some(browser) = self.desktop_file.get_browser() {
+            self.combo_row_app.set_selected_by_id(&browser.id);
+            return;
+        }
 
-        if let Some(browser_index) = self
-            .desktop_file
-            .get_browser()
-            .and_then(|browser| browser.get_index())
-            && let Ok(index) = browser_index.try_into()
-        {
-            self.combo_row.set_selected(index);
-        } else if web_app_view.is_new()
-            && let Some(browser) = installed_browsers.first()
+        if web_app_view.is_new()
+            && let Some(item) = self.combo_row_app.list.first()
+            && let Some(ref boxed_any) = item.boxed_any
         {
             // ComboRow has already selected the first item on load, so sync this if new.
-            self.desktop_file.set_browser(browser);
-        } else {
-            // Last should be no browser
-            self.combo_row
-                .set_selected(self.list.find(&self.no_browser_boxed).unwrap_or_default());
+            let browser = boxed_any.borrow::<Rc<Browser>>();
+            self.desktop_file.set_browser(&browser);
+
+            return;
         }
+
+        self.combo_row_app.set_selected_last(); // No browser
     }
 
     fn on_reset(&self, web_app_view: &Rc<dyn super::WebAppViewShared>) {
@@ -180,27 +120,14 @@ impl FormField for BrowserRow {
     }
 
     fn is_valid(&self, _do_dirty_check: bool, _apply_to_field: bool) -> bool {
-        let Some(selected_item) = self.combo_row.selected_item() else {
+        let Some(selected_item) = self.combo_row_app.get_selected() else {
             return false;
         };
-        let Ok(item_boxed) = selected_item.downcast::<BoxedAnyObject>() else {
-            error!("Failed to downcast selected item in browser_row for apply check");
-            return false;
-        };
-        let item_state = item_boxed.borrow::<ComboRowStateObject>();
 
-        if item_state.is_selectable {
-            self.combo_row.remove_css_class("error");
-            self.combo_row.set_title(&self.title);
-        } else {
-            self.combo_row.add_css_class("error");
-            self.combo_row
-                .set_title(&t!("forms.validation.empty", field = &self.title));
+        self.combo_row_app
+            .set_validation(selected_item.is_selectable);
 
-            return false;
-        }
-
-        true
+        selected_item.is_selectable
     }
 
     fn is_dirty(&self) -> bool {

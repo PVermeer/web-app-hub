@@ -2,6 +2,7 @@ mod css_provider;
 mod error_dialog;
 mod icon_theme;
 mod pages;
+mod ui;
 mod window;
 
 use anyhow::{Error, Result};
@@ -83,7 +84,6 @@ impl App {
             debug!("Using icon theme: {}", self.icon_theme.theme_name());
 
             // Order matters!
-            self.window.init(self);
             self.error_dialog.init(self);
 
             assets::init(&self.dirs)?;
@@ -93,6 +93,7 @@ impl App {
             // Last
             self.pages.init(self);
 
+            self.window.init(self);
             if *self.has_created_apps.borrow() {
                 self.navigate(&Page::WebApps);
             } else {
